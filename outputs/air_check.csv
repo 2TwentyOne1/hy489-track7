@@ -1,0 +1,7 @@
+study,series_number,series_description,slices_measured,intercept_in_file,air_as_stored_hu,intercept_used,air_after_repair_hu,result
+S1,2,AXIAL 5MM,12,-1024,-999.9,-1024,-999.9,pass
+S2,1,CHEST AXIAL,12,-1024,-1000.2,-1024,-1000.2,pass
+S6,1,ABDOMEN PORTAL,12,-1024,-1000.1,-1024,-1000.1,pass
+S8,1,CHEST 5MM AXIAL,12,missing,24.2,-1024,-999.8,pass after repair
+S9,1,Chest axial 5mm,11,-1024,-999.7,-1024,-999.7,pass
+S10,1,AXIAL,8,-1024,-1000.3,-1024,-1000.3,pass

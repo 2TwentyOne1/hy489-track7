@@ -1,0 +1,30 @@
+# Orthanc for the project. Same settings as lectures/week04/docker-compose.yml.
+#
+# One change: the course file uses jodogne/orthanc-plugins, which only exists
+# for Intel/AMD (amd64). On an ARM laptop (Apple Silicon, Asahi) it exits with
+# "exec /usr/local/sbin/Orthanc: no such file or directory". orthancteam/orthanc
+# is the official image from the same people and has ARM builds too.
+#
+#   docker compose up -d
+#   web UI:    http://localhost:8042      (orthanc / orthanc)
+#   DICOMweb:  http://localhost:8042/dicom-web
+#
+# Only de-identified files go in here. Orthanc keeps whatever it receives.
+services:
+  orthanc:
+    image: orthancteam/orthanc:latest
+    ports:
+      - "8042:8042"     # HTTP: web UI, REST API, DICOMweb
+      - "4242:4242"     # DIMSE
+    environment:
+      ORTHANC__NAME: "HY-489"
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+      ORTHANC__DICOM_WEB__ENABLE: "true"
+      ORTHANC__DICOM_WEB__ROOT: "/dicom-web/"
+      ORTHANC__REGISTERED_USERS: |
+        {"orthanc": "orthanc"}
+      ORTHANC__AUTHENTICATION_ENABLED: "true"
+    volumes:
+      - orthanc-db:/var/lib/orthanc/db
+volumes:
+  orthanc-db:

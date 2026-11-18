@@ -1,0 +1,16 @@
+# LibreOffice/Word lock files
+.~lock.*#
+~$*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# The pseudonym key and the secret never go into git.
+# Whoever holds them is the "hospital" in R1.
+key/
+*.secret
+
+# experiments and throwaway releases
+scratch/
