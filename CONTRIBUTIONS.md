@@ -1,30 +1,30 @@
 # Contributions
 
-Draft. Fill in as we go, and everybody signs at the end.
+Draft. We fill it in as we go, and all three of us sign it at the end.
 
 ## Who did what
 
 | Member | Package | What they did |
 |---|---|---|
-| Alexander Kyriakidis (5435) | [A / B / C] | purpose.md, inclusion rule, src/curate.py, manifest, curation log v1, Orthanc setup, PLAN.md |
-| [name] | | |
-| [name] | | |
+| Αλέξανδρος Κυριακίδης | A, curation | purpose.md, the inclusion rule, src/curate.py, the manifest, curation log v1, Orthanc setup, PLAN.md |
+| Βλάσης Παπαδόπουλος | B, de-identification | |
+| Πελοπίδας Ντόλας | C, serving and clinical | |
 
-## Code reused
+## Code we reused
 
 | What | From | Author |
 |---|---|---|
-| `serve/docker-compose.yml` | course repo, `lectures/week04/docker-compose.yml`, image changed to `orthancteam/orthanc` so it runs on ARM | course staff |
-| Lab 5 code | none yet. Lab 5 was individual, so only a member's own code, and it gets listed here | |
+| `serve/docker-compose.yml` | course repo, `lectures/week04/docker-compose.yml`. We changed the image to `orthancteam/orthanc` so it runs on ARM | course staff |
+| Lab 5 code | none yet. Lab 5 was individual, so each of us only reuses our own code, and lists it here | |
 
 ## Tools
 
 - Python 3, pydicom 3.0, numpy, pandas
-- Orthanc (orthancteam/orthanc image) in Docker
-- AI assistant: Claude (Anthropic) helped write `src/curate.py` and draft `purpose.md`, `curation_log.md` and `PLAN.md`. We checked every number against the archive and edited the text.
+- Orthanc (`orthancteam/orthanc` image) in Docker
+- AI assistant: Claude (Anthropic) helped write `src/curate.py` and draft `purpose.md`, `curation_log.md` and `PLAN.md`. Every number in them comes from running `src/curate.py` on the archive.
 
 ## Signed
 
-- Alexander Kyriakidis:
-- [name]:
-- [name]:
+- Αλέξανδρος Κυριακίδης:
+- Βλάσης Παπαδόπουλος:
+- Πελοπίδας Ντόλας:

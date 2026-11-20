@@ -1,57 +1,57 @@
 # Study purpose and inclusion rule
 
-## The purpose
+## What the study is
 
-The research group wants to look at **lung texture on chest CT in adults**, and see if it's different between smokers and non-smokers.
+A research group wants to know if **lung texture on chest CT** looks different in adult smokers and non-smokers.
 
-In practice: on every axial slice, take the Hounsfield units (HU) inside the lungs and work out a few simple numbers, like the mean, the spread and some basic texture features. Do that slice by slice and then average per series.
+On each axial slice they take the HU values inside the lungs, work out a few simple numbers (mean, spread, some basic texture), and average them per series.
 
-It's a 2D, slice-by-slice analysis, not a 3D one. We chose that on purpose. Two of the four chest CTs we can use each have a slice missing in the middle. 2D features don't care about the gap between slices, but 3D features do.
+The analysis is 2D, one slice at a time. We picked that on purpose. Two of our four chest CTs have a slice missing in the middle, and that matters in 3D but not in 2D.
 
-For each patient the study needs three clinical variables and nothing else:
+For each patient the study needs only:
 
 - age on the day of the scan
 - sex
 - smoking status at the time of the scan
 
-The data is synthetic, and in the end we keep 4 series from 3 patients. That's enough to build and test the whole pipeline. It's nowhere near enough to answer the question, and we won't pretend it is.
+We end up with 4 series from 3 patients, all synthetic. That's enough to build and test everything, but far too few to answer the question, and we won't pretend otherwise.
 
-## The inclusion rule
+## What gets in
 
-An instance goes into the collection only if all of the points below are true. `src/curate.py` checks them in this order, and the first one that fails is the reason written in `outputs/manifest.csv`.
+An image goes in only if all of these are true. `src/curate.py` checks them in this order and writes the first one that fails into `outputs/manifest.csv`.
 
-1. **It is a DICOM file.**
-2. **Modality is CT.** HU only means something on CT.
-3. **It is not a scout.** ImageType must not contain LOCALIZER. A scout is the flat picture used to plan the scan, not a slice through the patient.
-4. **It is an original image.** ImageType must start with ORIGINAL. A DERIVED or SECONDARY image was made by someone after the scan, and we can't tell what they did to it.
-5. **Body part is CHEST.** We use BodyPartExamined and not the study description. The description is free text, and in this archive the same chest protocol is written four different ways.
-6. **The study belongs to one patient.** If two people are filed under one study, we can't trust which slices are whose.
-7. **The patient links to the cohort exactly**, on surname, first name, birth date and sex. Without that we have no smoking status, so the images are no use for this study.
-8. **The pixels decode.**
-9. **PixelSpacing is present.** Texture numbers depend on the size of a pixel, so we need it in mm.
-10. **Air reads -1000 HU, give or take 50.** It is measured in the four corners of every slice. If air is wrong, every HU value in the series is wrong. The one repair we allow is putting back a missing RescaleIntercept (defect 4 in the curation log).
+1. **It's a DICOM file.**
+2. **It's CT.** HU only makes sense on CT.
+3. **It's not a scout.** ImageType has no LOCALIZER. A scout is the flat overview picture used to plan the scan.
+4. **It's an original image.** ImageType starts with ORIGINAL. A DERIVED image was made later by someone, and we can't tell what they changed.
+5. **Body part is CHEST.** We go by BodyPartExamined, not the description. The description is free text, and the same protocol is written four different ways in this archive.
+6. **Only one patient in the study.** If two people are mixed in one study, we can't tell whose slices are whose.
+7. **The patient matches the cohort exactly** on surname, first name, birth date and sex. No match means no smoking status, so the images are no use to us.
+8. **The pixels open.**
+9. **PixelSpacing is there.** Texture depends on pixel size, so we need it in mm.
+10. **Air reads -1000 HU, give or take 50**, in the four corners of every slice. If air is off, every HU value is off. The only fix we allow is putting back a missing RescaleIntercept (defect 4).
 11. **The patient is 18 or older** on the day of the scan.
 
-Some problems don't exclude a series but do get a flag in the manifest:
+Some problems don't keep a series out, but we flag them in the manifest:
 
 - uneven gaps between slices
 - a slice missing from the series
 - SliceThickness not matching SpacingBetweenSlices
-- a duplicate copy that we dropped
-- the same patient with two spellings of their name
+- a duplicate copy we dropped
+- the same patient with two spellings of the name
 
-## Things we decided not to require, and why
+## What we didn't require
 
-**Contrast.** Ideally we'd only take scans without contrast, because contrast changes the HU in the lungs' blood vessels. No file has a contrast tag (ContrastBolusAgent). Three of the four descriptions say "without contrast", and the fourth just says "Chest CT". The Lab 4 notes say all four are the same protocol, so we keep it. That is an assumption and it is written down here. On real data we would ask the radiographers or read the protocol from the scanner.
+**No contrast.** Contrast changes HU in the lung vessels, so ideally we'd only take scans without it. No file has a contrast tag. Three descriptions say "without contrast" and the fourth just says "Chest CT". The Lab 4 notes say all four are the same protocol, so we keep it. That's an assumption and we're writing it down. With real data we'd ask the radiographers.
 
-**A complete series.** A 3D study would need every slice. A 2D study can lose one slice and still measure the others, so we keep those series and flag them. If the group later wants 3D features, S2 and S9 have to go and only P0's two scans are left.
+**Every slice present.** 3D would need every slice. 2D can lose one and still measure the rest, so we keep those series with a flag. If the group wants 3D later, S2 and S9 go and only P0's two scans are left.
 
-## What this means for the de-identification profile (WP2)
+## What this means for de-identification (WP2)
 
-The study needs:
+Keep:
 
 - everything that turns pixels into HU and mm: RescaleSlope, RescaleIntercept, PixelSpacing, SliceThickness, ImagePositionPatient, ImageOrientationPatient
 - age and sex, but not the birth date
-- the gap in time between one patient's scans (P0 has two, 49 days apart), so dates can move but must move by the same amount for each patient
+- the time between one patient's scans (P0 has two, 49 days apart). Dates can move, but by the same amount for everything from one patient.
 
-It does not need names, IDs, birth dates, the hospital or the station name, the referring doctor, accession numbers, or the free-text descriptions.
+Drop: names, IDs, birth dates, the hospital and station name, the referring doctor, accession numbers and the free-text descriptions.
