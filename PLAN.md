@@ -19,9 +19,9 @@ The study: compare lung texture on chest CT between smokers and non-smokers. It 
 
 ## Who does what
 
-- Αλέξανδρος (A): curation, R2
-- Βλάσης (B): de-identification and shape attack, R1
-- Πελοπίδας (C): Orthanc upload, QIDO, FHIR, clinical file, R3
+- Αλέξανδρος Κυριακίδης (A): curation, R2
+- Βλάσης Παπαδόπουλος (B): de-identification and shape attack, R1
+- Πελοπίδας Ντόλας (C): Orthanc upload, QIDO, FHIR, clinical file, R3
 - R4 together
 
 ## What we'll measure
