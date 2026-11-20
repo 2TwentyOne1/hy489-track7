@@ -6,13 +6,14 @@ Team: Αλέξανδρος Κυριακίδης, Βλάσης Παπαδόπου
 
 What does a lung texture study on adult chest CT need from the images, and how much re-identification risk comes with keeping it?
 
-The study: compare lung texture on chest CT between smokers and non-smokers. It needs chest CT with correct HU, plus age, sex and smoking status. Details in purpose.md.
+The study: compare lung texture on chest CT between smokers and non-smokers. It needs chest CT with correct HU, plus age, sex and smoking status.
 
 ## Done so far
 
-- Purpose and inclusion rule (purpose.md)
-- src/curate.py runs the rule on the Lab 4 archive: 47 of 84 images kept, 4 series, 3 patients
-- Manifest (outputs/manifest.csv) and curation log for the 13 defects (curation_log.md)
+- Study purpose and inclusion rule
+- A script that runs the rule on the Lab 4 archive: 47 of 84 images kept, 4 series, 3 patients
+- Manifest of every file with the reason it was kept or dropped
+- Curation log with a decision for each of the 13 defects
 - Air check on every CT series. S8 was missing its RescaleIntercept, so we put it back
 - Orthanc running locally, nothing uploaded yet
 
