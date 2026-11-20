@@ -23,13 +23,6 @@ The study: compare lung texture on chest CT between smokers and non-smokers. It 
 - Πελοπίδας (C): Orthanc upload, QIDO, FHIR, clinical file, R3
 - R4 together
 
-## Timeline
-
-- 20 Nov: this plan (done)
-- 23 Nov - 4 Dec: Lab 5 (due 4 Dec), de-identification, upload to Orthanc, R1 and R2 drafts
-- 7 - 13 Dec: FHIR, clinical file, shape attack, R3, R4, report and slides
-- 14 or 16 Dec: presentation
-
 ## What we'll measure
 
 - What we keep and drop
