@@ -10,37 +10,36 @@ The study we picked: a research group wants to compare lung texture on chest CT 
 
 ## What we have done so far
 
-We wrote the study purpose and the inclusion rule (purpose.md). Then we wrote src/curate.py, which goes through the whole Lab 4 archive and applies the rule. We keep 47 of the 84 images, which is 4 chest CT series from 3 patients. Every file, and the reason we kept or dropped it, is in outputs/manifest.csv. curation_log.md has what we decided for each of the 13 defects.
+We wrote the study purpose and the inclusion rule (purpose.md). Then we wrote src/curate.py, which goes through the Lab 4 archive and applies the rule. We keep 47 of the 84 images, which is 4 chest CT series from 3 patients. The reason for every file is in outputs/manifest.csv, and curation_log.md has what we decided for each of the 13 defects.
 
-We also checked that air reads around -1000 HU in every CT series. S8 was missing its RescaleIntercept, so we put it back (-1024).
+We also checked that air reads around -1000 HU in every CT series. S8 was missing its RescaleIntercept, so we put it back.
 
-Orthanc is running locally. We used the orthancteam/orthanc image instead of the course one, because the course one doesn't run on ARM laptops. We haven't uploaded anything yet on purpose, since only de-identified files should go on the server.
+Orthanc is running locally (we used the orthancteam/orthanc image because the course one doesn't run on ARM). Nothing is uploaded yet.
 
 ## Who does what
 
-- Αλέξανδρος (A): curation. Purpose, inclusion rule, manifest, curation log and the air check. Also writes R2.
-- Βλάσης (B): de-identification. The profile, new UIDs, pseudonyms, date shift, burned-in text, the leak scan and the shape attack. Also writes R1.
-- Πελοπίδας (C): serving. Uploading to Orthanc, QIDO checks, the FHIR index and the clinical file. Also writes R3.
+- Αλέξανδρος (A): curation. Purpose, inclusion rule, manifest, curation log and air check. Also writes R2.
+- Βλάσης (B): de-identification. Profile, new UIDs, pseudonyms, date shift, burned-in text, leak scan and shape attack. Also writes R1.
+- Πελοπίδας (C): serving. Upload to Orthanc, QIDO checks, FHIR index and the clinical file. Also writes R3.
 
-We write R4 together. We'll go over each other's work every week so that everyone can explain every part.
+We write R4 together and check each other's work every week.
 
 ## Timeline
 
 - By 20 Nov: this plan, plus the purpose, rule, manifest and curation log (done).
-- 23 Nov - 4 Dec: de-identification, then upload only the de-identified files and check them with QIDO. R1 draft after Week 10, R2 after Week 11.
-- 7 - 13 Dec: FHIR index, clinical file, rerun the shape attack, R1-R4, report and slides. R3 after Week 12. Run check_project.py before submitting.
-- 14 or 16 Dec: presentation. We'll do two timed run-throughs before it.
+- 23 Nov - 4 Dec: everyone does Lab 5 (due 4 Dec). De-identification, then upload the de-identified files and check them with QIDO. R1 draft after Week 10, R2 after Week 11.
+- 7 - 13 Dec: FHIR index, clinical file, shape attack, R1-R4, report and slides. R3 after Week 12. Run check_project.py before submitting.
+- 14 or 16 Dec: presentation.
 
 ## What we'll measure
 
-- How many images, series, studies and patients we keep, and why each one was dropped.
-- Air before and after the fix, and again on what Orthanc sends back. This is our "going further" part.
-- A leak scan, to make sure nothing identifying is left in any tag (private ones too) or in the pixels.
-- The Lab 5 shape attack on our collection. In Lab 5 it matched 7 out of 10 studies. We think it will match fewer now, because curation already removes the odd series that made studies stand out. We'll also try one extra change and see what it costs the study.
+- How many images, series, studies and patients we keep, and why the rest were dropped.
+- Air before and after the fix, and again on what Orthanc sends back (our "going further" part).
+- A leak scan to check nothing identifying is left.
+- The shape attack from Lab 5. The brief says it matched 7 of 10 studies there. We'll run it on our collection, try one change to lower that, and see what it costs the study.
 
 ## Risks
 
-- 3 patients is very small. It's enough to test the pipeline but not to answer the question, and we'll say that.
-- We chose 2D. If the group needs 3D, two series have to go and we're left with one patient.
-- Orthanc keeps whatever you send it, so uploading the wrong files would be bad. We only upload from the de-identified folder, after the leak scan.
-- Lab 5 was individual, so each of us only reuses our own Lab 5 code, and we write that down in CONTRIBUTIONS.md.
+- 3 patients is very small. It's fine for testing the pipeline but can't answer the question.
+- We chose 2D. If the group needs 3D, two series go and we're left with one patient.
+- None of us has done Lab 5 yet, and the de-identification and shape attack build on it. Lab 5 is individual, so each of us only reuses our own code.

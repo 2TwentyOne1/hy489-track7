@@ -15,7 +15,7 @@ Draft. We fill it in as we go, and all three of us sign it at the end.
 | What | From | Author |
 |---|---|---|
 | `serve/docker-compose.yml` | course repo, `lectures/week04/docker-compose.yml`. We changed the image to `orthancteam/orthanc` so it runs on ARM | course staff |
-| Lab 5 code | none yet. Lab 5 was individual, so each of us only reuses our own code, and lists it here | |
+| Lab 5 code | none yet, Lab 5 is due 4 Dec. It is individual, so each of us only reuses our own code | |
 
 ## Tools
 
