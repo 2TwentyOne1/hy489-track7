@@ -12,6 +12,14 @@ This folder sits next to the course repository:
 └── project/    this folder
 ```
 
+Clone it inside your `489/` folder, next to `hy489`:
+
+```bash
+git clone git@github.com:2TwentyOne1/hy489-track7.git project
+```
+
+The repo is private, so ask Alexander to add you as a collaborator first.
+
 The scripts find the data by relative path (`../hy489/labs/lab04/data/archive` and `../hy489/labs/lab01/data/patients.csv`). If yours is somewhere else, pass the paths as arguments.
 
 ## Setup
