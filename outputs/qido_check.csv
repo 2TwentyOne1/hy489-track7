@@ -1,0 +1,10 @@
+check,result,detail
+studies on the server,pass,"server 4, manifest 4"
+series on the server,pass,"server 4, manifest 4"
+instances per series match the manifest,pass,"S1 12/12, S2 12/12, S8 12/12, S9 11/11"
+identifying values in QIDO answers (includefield=all),pass,"2143 values returned, 0 hits []"
+"QIDO by original PatientID, surname, StudyInstanceUID or StudyDate finds nothing",pass,"9 IDs, 9 surnames, 4 UIDs, 4 dates tried, 0 results"
+instances pulled back with WADO-RS,pass,47 of 47
+served pixels identical to the ones we sent,pass,47 of 47
+identifying values in served headers,pass,0 hits []
+air within 50 HU of -1000 on served pixels,pass,"-1000.2, -999.7, -999.9, -999.8"

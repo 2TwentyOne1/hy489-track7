@@ -1,0 +1,6 @@
+check,result,detail
+"every resource validates (fhir.resources, R5)",pass,"8 resources, 0 errors []"
+every reference points to a resource we wrote,pass,none
+study counts add up from the series,pass,none
+"one ImagingStudy per served study, instances match the manifest",pass,"4 studies, 47 instances (manifest 47)"
+"no original PatientID, UID or study date in the FHIR files",pass,none

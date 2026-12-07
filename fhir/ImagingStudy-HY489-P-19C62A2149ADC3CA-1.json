@@ -1,0 +1,150 @@
+{
+  "resourceType": "ImagingStudy",
+  "id": "HY489-P-19C62A2149ADC3CA-1",
+  "identifier": [
+    {
+      "system": "urn:dicom:uid",
+      "value": "urn:oid:2.25.31427969173713584149967213278436459668"
+    }
+  ],
+  "status": "available",
+  "modality": [
+    {
+      "coding": [
+        {
+          "system": "http://dicom.nema.org/resources/ontology/DCM",
+          "code": "CT"
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "reference": "Patient/HY489-P-19C62A2149ADC3CA"
+  },
+  "started": "2026-01-04",
+  "endpoint": [
+    {
+      "reference": "Endpoint/orthanc-dicomweb"
+    }
+  ],
+  "numberOfSeries": 1,
+  "numberOfInstances": 11,
+  "description": "CT CHEST",
+  "series": [
+    {
+      "uid": "2.25.218822109687501533419226913668629875746",
+      "number": 1,
+      "modality": {
+        "coding": [
+          {
+            "system": "http://dicom.nema.org/resources/ontology/DCM",
+            "code": "CT"
+          }
+        ]
+      },
+      "description": "CT CHEST AXIAL",
+      "numberOfInstances": 11,
+      "bodySite": {
+        "concept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "51185008",
+              "display": "Thoracic structure"
+            }
+          ]
+        }
+      },
+      "instance": [
+        {
+          "uid": "2.25.207019623914410810444451392643897807628",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 1
+        },
+        {
+          "uid": "2.25.235729863357126093691150741857289170602",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 2
+        },
+        {
+          "uid": "2.25.315270314538460772499657854157292645872",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 3
+        },
+        {
+          "uid": "2.25.163916218439494362752970938580494507640",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 4
+        },
+        {
+          "uid": "2.25.133570656160516647176705545457803330557",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 5
+        },
+        {
+          "uid": "2.25.153712839067215094697601034463324334411",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 6
+        },
+        {
+          "uid": "2.25.282044523010249624738877779179639231959",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 7
+        },
+        {
+          "uid": "2.25.97474168256845492418316218990687459297",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 9
+        },
+        {
+          "uid": "2.25.255166818425622044744716588151012968377",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 10
+        },
+        {
+          "uid": "2.25.124908200962656094322579726258531361247",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 11
+        },
+        {
+          "uid": "2.25.336495962139931578214738840955188778206",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 12
+        }
+      ]
+    }
+  ]
+}

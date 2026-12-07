@@ -1,0 +1,5 @@
+series,pseudonym,slices,air_hu,air_result,lung_mean_hu,lung_sd_hu
+1,HY489-P-057B9D66DA3916C0,12,-1000.2,pass,-799.9,12.1
+2,HY489-P-19C62A2149ADC3CA,11,-999.7,pass,-800.0,12.2
+3,HY489-P-5CB36F64484C7C3D,12,-999.9,pass,-800.1,12.1
+4,HY489-P-5CB36F64484C7C3D,12,-999.8,pass,-800.0,12.1

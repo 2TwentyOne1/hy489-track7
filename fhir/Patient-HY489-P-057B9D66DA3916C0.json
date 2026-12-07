@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "HY489-P-057B9D66DA3916C0",
+  "meta": {
+    "security": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+        "code": "PSEUDED",
+        "display": "pseudonymized"
+      }
+    ]
+  },
+  "identifier": [
+    {
+      "system": "urn:hy489:track7:pseudonym",
+      "value": "HY489-P-057B9D66DA3916C0"
+    }
+  ],
+  "gender": "female"
+}

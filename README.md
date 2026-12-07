@@ -27,7 +27,7 @@ The scripts find the data by relative path (`../hy489/labs/lab04/data/archive` a
 ```bash
 python3 -m venv ../hy489/labs/lab01/.venv      # skip if you already have it from Lab 1
 source ../hy489/labs/lab01/.venv/bin/activate
-pip install "pydicom>=3.0" numpy pandas matplotlib requests
+pip install "pydicom>=3.0" numpy pandas matplotlib requests "fhir.resources>=7.1"
 ```
 
 ## Reproduce what's done so far
@@ -80,14 +80,26 @@ change: every series cut to 11 slices, shape             0     0     4     0    
 change: cut to 11 slices, shape + sex + age              2     0     2     0       4
 ```
 
-## The server
+## The server, the FHIR index and the clinical file
+
+Start Orthanc, then run the rest from the project folder:
 
 ```bash
-cd serve
-docker compose up -d
+cd serve && docker compose up -d && cd ..
+python src/upload.py
+python src/check_server.py
+python src/fhir_index.py
+python src/clinical.py
 ```
 
-Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhost:8042/dicom-web. Only upload from `release/`, never from the archive.
+Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhost:8042/dicom-web. `upload.py` only sends files from `release/`, and refuses any file that isn't marked de-identified.
+
+- `upload.py` sends the 47 files with STOW-RS, one request per study, and writes `outputs/stow.csv`. Expect sent 47, stored 47, failed 0.
+- `check_server.py` uses only DICOMweb. QIDO counts every study and series against the manifest, searches every returned value for identifying data, and tries to find patients by their real ID, surname, UID and date. WADO-RS pulls all 47 back, compares the pixels and measures air again. It writes `outputs/qido_check.csv`, `outputs/qido_counts.csv` and `outputs/air_check_server.csv`. All 9 checks should pass.
+- `fhir_index.py` builds one Patient per pseudonym, one ImagingStudy per study and one Endpoint from the QIDO answers. It validates them with `fhir.resources` and writes `fhir/` and `outputs/fhir_check.csv`.
+- `clinical.py` needs `key/`, so only the key holder runs it. It writes `outputs/clinical.csv` with pseudonym, study, age, sex and smoking status, and nothing else.
+
+To start the server from empty, run `docker compose down -v` in `serve/`.
 
 ## Files
 
@@ -102,5 +114,10 @@ Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhos
 | `src/deidentify.py` | applies the profile, writes `release/` and `key/` |
 | `src/leak_scan.py` | leak scan and checks on the release |
 | `src/shape_attack.py` | the Lab 5 shape attack on the release |
+| `src/upload.py` | STOW-RS upload of `release/` |
+| `src/check_server.py` | QIDO and WADO-RS checks on the server |
+| `src/fhir_index.py` | FHIR Patient, ImagingStudy and Endpoint, validated |
+| `src/clinical.py` | the clinical file, through the pseudonym |
+| `fhir/` | the FHIR resources |
 | `outputs/` | every table in the report |
 | `serve/` | Orthanc compose file |

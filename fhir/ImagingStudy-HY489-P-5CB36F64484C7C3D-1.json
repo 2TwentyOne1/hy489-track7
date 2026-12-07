@@ -1,0 +1,158 @@
+{
+  "resourceType": "ImagingStudy",
+  "id": "HY489-P-5CB36F64484C7C3D-1",
+  "identifier": [
+    {
+      "system": "urn:dicom:uid",
+      "value": "urn:oid:2.25.315316987981080795156316831410320336154"
+    }
+  ],
+  "status": "available",
+  "modality": [
+    {
+      "coding": [
+        {
+          "system": "http://dicom.nema.org/resources/ontology/DCM",
+          "code": "CT"
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "reference": "Patient/HY489-P-5CB36F64484C7C3D"
+  },
+  "started": "2027-01-01",
+  "endpoint": [
+    {
+      "reference": "Endpoint/orthanc-dicomweb"
+    }
+  ],
+  "numberOfSeries": 1,
+  "numberOfInstances": 12,
+  "description": "CT CHEST",
+  "series": [
+    {
+      "uid": "2.25.161058086479508116550955176254263620579",
+      "number": 2,
+      "modality": {
+        "coding": [
+          {
+            "system": "http://dicom.nema.org/resources/ontology/DCM",
+            "code": "CT"
+          }
+        ]
+      },
+      "description": "CT CHEST AXIAL",
+      "numberOfInstances": 12,
+      "bodySite": {
+        "concept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "51185008",
+              "display": "Thoracic structure"
+            }
+          ]
+        }
+      },
+      "instance": [
+        {
+          "uid": "2.25.226880116424786178795294822927585257179",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 1
+        },
+        {
+          "uid": "2.25.69004941651307656924713379458499831014",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 2
+        },
+        {
+          "uid": "2.25.258639458844241209018530363491611248083",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 3
+        },
+        {
+          "uid": "2.25.72469928070479973530868078790333842634",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 4
+        },
+        {
+          "uid": "2.25.176798123365531835247780610041476956947",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 5
+        },
+        {
+          "uid": "2.25.205637728335168119270930088925175955796",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 6
+        },
+        {
+          "uid": "2.25.58118839186805148997458608692411130324",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 7
+        },
+        {
+          "uid": "2.25.177651159099448231866071380299997787498",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 8
+        },
+        {
+          "uid": "2.25.337220476195714731744751120642171227146",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 9
+        },
+        {
+          "uid": "2.25.190554485650819999400592957598165260292",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 10
+        },
+        {
+          "uid": "2.25.255218552014047005151565751532486483187",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 11
+        },
+        {
+          "uid": "2.25.217610974239885908164530416926150317847",
+          "sopClass": {
+            "system": "urn:ietf:rfc:3986",
+            "code": "urn:oid:1.2.840.10008.5.1.4.1.1.2"
+          },
+          "number": 12
+        }
+      ]
+    }
+  ]
+}

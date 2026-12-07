@@ -6,7 +6,7 @@ Draft. We fill it in as we go, and all three of us sign it at the end.
 
 | Member | Package | What they did |
 |---|---|---|
-| Αλέξανδρος Κυριακίδης | A, curation | purpose.md, the inclusion rule, src/curate.py, the manifest, curation log v1, Orthanc setup, PLAN.md. Started package B: profile.csv, src/deidentify.py, src/leak_scan.py, src/shape_attack.py |
+| Αλέξανδρος Κυριακίδης | A, curation | purpose.md, the inclusion rule, src/curate.py, the manifest, curation log v1, Orthanc setup, PLAN.md. Started package B: profile.csv, src/deidentify.py, src/leak_scan.py, src/shape_attack.py. Started package C: src/upload.py, src/check_server.py, src/fhir_index.py, src/clinical.py |
 | Βλάσης Παπαδόπουλος | B, de-identification | |
 | Πελοπίδας Ντόλας | C, serving and clinical | |
 
@@ -20,9 +20,9 @@ Draft. We fill it in as we go, and all three of us sign it at the end.
 
 ## Tools
 
-- Python 3, pydicom 3.0, numpy, pandas
+- Python 3, pydicom 3.0, numpy, pandas, requests, fhir.resources 8.4
 - Orthanc (`orthancteam/orthanc` image) in Docker
-- AI assistant: Claude (Anthropic) helped write `src/curate.py`, `src/deidentify.py`, `src/leak_scan.py` and `src/shape_attack.py`, and draft `purpose.md`, `curation_log.md`, `profile.csv` and `PLAN.md`. Every number in them comes from running the scripts on the archive.
+- AI assistant: Claude (Anthropic) helped write `src/curate.py`, `src/deidentify.py`, `src/leak_scan.py`, `src/shape_attack.py`, `src/upload.py`, `src/check_server.py`, `src/fhir_index.py` and `src/clinical.py`, and draft `purpose.md`, `curation_log.md`, `profile.csv` and `PLAN.md`. Every number in them comes from running the scripts on the archive.
 
 ## Signed
 
