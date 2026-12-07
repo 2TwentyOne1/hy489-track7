@@ -22,7 +22,7 @@ Draft. We fill it in as we go, and all three of us sign it at the end.
 
 - Python 3, pydicom 3.0, numpy, pandas, requests, fhir.resources 8.4
 - Orthanc (`orthancteam/orthanc` image) in Docker
-- AI assistant: Claude (Anthropic) helped write `src/curate.py`, `src/deidentify.py`, `src/leak_scan.py`, `src/shape_attack.py`, `src/upload.py`, `src/check_server.py`, `src/fhir_index.py` and `src/clinical.py`, and draft `purpose.md`, `curation_log.md`, `profile.csv`, `PLAN.md` and the first draft of `REPORT.md` (R1 to R4 included). Every number in them comes from running the scripts on the archive.
+- AI assistant: Claude (Anthropic) helped write `src/curate.py`, `src/deidentify.py`, `src/leak_scan.py`, `src/shape_attack.py`, `src/upload.py`, `src/check_server.py`, `src/fhir_index.py` and `src/clinical.py`, and draft `purpose.md`, `curation_log.md`, `profile.csv`, `PLAN.md` the first draft of `REPORT.md` (R1 to R4 included), and the slides. Every number in them comes from running the scripts on the archive.
 
 ## Signed
 

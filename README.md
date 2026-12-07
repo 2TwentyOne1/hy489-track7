@@ -111,6 +111,8 @@ To start the server from empty, run `docker compose down -v` in `serve/`.
 | `curation_log.md` | a decision for each of the 13 defects, and the air check |
 | `PLAN.md` | the one-page plan |
 | `REPORT.md` | the report, with R1 to R4 |
+| `slides.pdf` | the slides for the presentation |
+| `slides/` | the editable slides (`slides.pptx`), with speaker notes |
 | `CONTRIBUTIONS.md` | who did what, and the tools used |
 | `profile.csv` | the de-identification profile, one row per attribute |
 | `src/curate.py` | inventory + rule + air check |
