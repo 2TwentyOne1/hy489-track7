@@ -78,6 +78,8 @@ shape + study date (ours are shifted)                    0     0     0     4    
 shape + sex + age, which we keep                         2     0     2     0       4
 change: every series cut to 11 slices, shape             0     0     4     0       0
 change: cut to 11 slices, shape + sex + age              2     0     2     0       4
+change: age in 20-year bands, shape + sex + band         2     0     2     0       4
+both changes: cut + sex + 20-year band                   0     0     4     0       2
 ```
 
 ## The server, the FHIR index and the clinical file
@@ -108,6 +110,7 @@ To start the server from empty, run `docker compose down -v` in `serve/`.
 | `purpose.md` | the study purpose and the inclusion rule |
 | `curation_log.md` | a decision for each of the 13 defects, and the air check |
 | `PLAN.md` | the one-page plan |
+| `REPORT.md` | the report, with R1 to R4 |
 | `CONTRIBUTIONS.md` | who did what, and the tools used |
 | `profile.csv` | the de-identification profile, one row per attribute |
 | `src/curate.py` | inventory + rule + air check |

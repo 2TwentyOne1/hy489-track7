@@ -4,7 +4,7 @@ The attacker holds the hospital's archive and tries to tell which released
 study is which. Lab 5 gave them each study's modalities, number of series and
 number of instances (its "shape"). Here we also try what else our release
 keeps (sex and age), and one change that makes shapes less unique: cutting
-every series to the length of the shortest one.
+every series to the length of the shortest one, and age in 20-year bands.
 
 We assume the attacker knows everything we publish, so they apply our
 inclusion rule (and our cut, when we make it) to their own copy first.
@@ -59,6 +59,7 @@ def studies(paths):
             s["age"] = int(str(ds.PatientAge)[:3])
         else:
             s["age"] = age_at(str(ds.PatientBirthDate), s["date"])
+        s["age_band"] = s["age"] // 20 * 20
     return out
 
 
@@ -122,6 +123,8 @@ scenarios = [
     ("shape + sex + age, which we keep", ruled, None, ("sex", "age")),
     ("change: every series cut to %d slices, shape" % cut, ruled, cut, ()),
     ("change: cut to %d slices, shape + sex + age" % cut, ruled, cut, ("sex", "age")),
+    ("change: age in 20-year bands, shape + sex + band", ruled, None, ("sex", "age_band")),
+    ("both changes: cut + sex + 20-year band", ruled, cut, ("sex", "age_band")),
 ]
 
 rows = []

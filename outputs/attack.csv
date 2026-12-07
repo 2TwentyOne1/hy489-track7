@@ -5,3 +5,5 @@ shape + study date (ours are shifted),4,0,0,0,4,0
 "shape + sex + age, which we keep",4,2,0,2,0,4
 "change: every series cut to 11 slices, shape",4,0,0,4,0,0
 "change: cut to 11 slices, shape + sex + age",4,2,0,2,0,4
+"change: age in 20-year bands, shape + sex + band",4,2,0,2,0,4
+both changes: cut + sex + 20-year band,4,0,0,4,0,2
