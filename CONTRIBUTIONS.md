@@ -6,7 +6,7 @@ Draft. We fill it in as we go, and all three of us sign it at the end.
 
 | Member | Package | What they did |
 |---|---|---|
-| Αλέξανδρος Κυριακίδης | A, curation | purpose.md, the inclusion rule, src/curate.py, the manifest, curation log v1, Orthanc setup, PLAN.md |
+| Αλέξανδρος Κυριακίδης | A, curation | purpose.md, the inclusion rule, src/curate.py, the manifest, curation log v1, Orthanc setup, PLAN.md. Started package B: profile.csv, src/deidentify.py, src/leak_scan.py, src/shape_attack.py |
 | Βλάσης Παπαδόπουλος | B, de-identification | |
 | Πελοπίδας Ντόλας | C, serving and clinical | |
 
@@ -15,13 +15,14 @@ Draft. We fill it in as we go, and all three of us sign it at the end.
 | What | From | Author |
 |---|---|---|
 | `serve/docker-compose.yml` | course repo, `lectures/week04/docker-compose.yml`. We changed the image to `orthancteam/orthanc` so it runs on ARM | course staff |
-| Lab 5 code | none yet, Lab 5 is due 4 Dec. It is individual, so each of us only reuses our own code | |
+| `src/deidentify.py`: keyed pseudonyms, UID remapping, date shift, burned-in text check | Αλέξανδρος Κυριακίδης's own Lab 5 code (`pseudonym.py`, `deident.py`, `pixels.py`) | Αλέξανδρος Κυριακίδης |
+| `src/leak_scan.py`, `src/shape_attack.py`: the idea of the checks and the shape fingerprint | course repo, `labs/lab05/src/verify.py` | course staff |
 
 ## Tools
 
 - Python 3, pydicom 3.0, numpy, pandas
 - Orthanc (`orthancteam/orthanc` image) in Docker
-- AI assistant: Claude (Anthropic) helped write `src/curate.py` and draft `purpose.md`, `curation_log.md` and `PLAN.md`. Every number in them comes from running `src/curate.py` on the archive.
+- AI assistant: Claude (Anthropic) helped write `src/curate.py`, `src/deidentify.py`, `src/leak_scan.py` and `src/shape_attack.py`, and draft `purpose.md`, `curation_log.md`, `profile.csv` and `PLAN.md`. Every number in them comes from running the scripts on the archive.
 
 ## Signed
 

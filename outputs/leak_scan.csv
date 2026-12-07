@@ -1,0 +1,12 @@
+check,result,detail
+identifying values from the archive found in the release,pass,"202 needles (61 text, 29 dates, 112 UIDs), 0 hits"
+private tags,pass,0 found
+attributes outside the profile,pass,none
+UIDs under 2.25 and at most 64 characters,pass,0 bad
+file meta SOPInstanceUID matches the dataset,pass,0 mismatches
+PatientIdentityRemoved is YES,pass,0 files without it
+BurnedInAnnotation is NO,pass,0 files without it
+instances / patients / studies / series match the manifest,pass,"manifest (47, 3, 4, 4), release (47, 3, 4, 4)"
+gap between a patient's studies kept,pass,"days before [49], after [49]"
+no released study date equals an original one,pass,none
+air within 50 HU of -1000 on every released series,pass,"-1000.2, -999.7, -999.9, -999.8"

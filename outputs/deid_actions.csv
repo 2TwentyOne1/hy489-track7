@@ -1,0 +1,56 @@
+attribute,action,times
+AccessionNumber,empty,47
+BitsAllocated,keep,47
+BitsStored,keep,47
+BodyPartExamined,keep,47
+BurnedInAnnotation,add,47
+Columns,keep,47
+DeidentificationMethod,add,47
+DeidentificationMethodCodeSequence,add,47
+FrameOfReferenceUID,new uid,47
+HighBit,keep,47
+ImageOrientationPatient,keep,47
+ImagePositionPatient,keep,47
+ImageType,keep,47
+InstanceNumber,keep,47
+InstitutionName,remove,47
+KVP,keep,47
+LongitudinalTemporalInformationModified,add,47
+Manufacturer,keep,47
+Modality,keep,47
+PatientAge,add,47
+PatientBirthDate,empty,47
+PatientID,pseudonym,47
+PatientIdentityRemoved,add,47
+PatientName,pseudonym,47
+PatientPosition,keep,47
+PatientSex,keep,47
+PhotometricInterpretation,keep,47
+PixelData,keep,47
+PixelRepresentation,keep,47
+PixelSpacing,keep,47
+ReferringPhysicianName,empty,47
+RescaleIntercept,keep,47
+RescaleSlope,keep,47
+RescaleType,keep,47
+Rows,keep,47
+SOPClassUID,keep,47
+SOPInstanceUID,new uid,47
+SamplesPerPixel,keep,47
+SeriesDate,shift,47
+SeriesDescription,set,47
+SeriesInstanceUID,new uid,47
+SeriesNumber,keep,47
+SeriesTime,remove,47
+SliceLocation,keep,47
+SliceThickness,keep,47
+SpacingBetweenSlices,keep,47
+SpecificCharacterSet,keep,47
+StationName,remove,47
+StudyDate,shift,47
+StudyDescription,set,47
+StudyID,empty,47
+StudyInstanceUID,new uid,47
+StudyTime,empty,47
+WindowCenter,keep,47
+WindowWidth,keep,47

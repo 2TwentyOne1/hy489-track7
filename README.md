@@ -32,11 +32,16 @@ pip install "pydicom>=3.0" numpy pandas matplotlib requests
 
 ## Reproduce what's done so far
 
+Run these from the project folder, in this order. Together they take under a minute.
+
 ```bash
 python src/curate.py
+python src/deidentify.py
+python src/leak_scan.py
+python src/shape_attack.py
 ```
 
-This takes a few seconds and writes `outputs/manifest.csv`, `outputs/series.csv` and `outputs/air_check.csv`. It prints:
+`curate.py` applies the inclusion rule and writes `outputs/manifest.csv`, `outputs/series.csv` and `outputs/air_check.csv`. It prints:
 
 ```
 files on disk:        85
@@ -48,6 +53,33 @@ included studies:     4
 included patients:    3
 ```
 
+`deidentify.py` applies `profile.csv` to the 47 kept files and writes them to `release/`. It also writes `outputs/release.csv` and `outputs/deid_actions.csv`. It prints:
+
+```
+instances released:   47
+patients / studies / series: 3 / 4 / 4
+UIDs remapped:        59
+intercepts put back:  12
+removed, not in profile: 0
+private tags removed: 0
+```
+
+The first run makes a random secret in `key/secret.txt`. The link table, UID map and crosswalk go in `key/` too. Git ignores `key/` and `release/`. With a different secret the pseudonyms and UIDs change, but every count stays the same. Orthanc, FHIR and the clinical file have to use one release made with one secret, so whoever holds `key/` makes the release and shares only `release/`.
+
+`leak_scan.py` writes `outputs/leak_scan.csv`, `outputs/leak_hits.csv` and `outputs/air_check_release.csv`. Every check should say pass, with 0 hits.
+
+`shape_attack.py` writes `outputs/attack.csv`. It prints:
+
+```
+                                                      reid wrong ambig  none  pinned
+Lab 5 attack: shape, against the whole archive           0     0     3     1       0
+shape, attacker applies our inclusion rule first         1     0     3     0       1
+shape + study date (ours are shifted)                    0     0     0     4       0
+shape + sex + age, which we keep                         2     0     2     0       4
+change: every series cut to 11 slices, shape             0     0     4     0       0
+change: cut to 11 slices, shape + sex + age              2     0     2     0       4
+```
+
 ## The server
 
 ```bash
@@ -55,7 +87,7 @@ cd serve
 docker compose up -d
 ```
 
-Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhost:8042/dicom-web. Only de-identified files get uploaded, never the originals.
+Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhost:8042/dicom-web. Only upload from `release/`, never from the archive.
 
 ## Files
 
@@ -65,6 +97,10 @@ Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhos
 | `curation_log.md` | a decision for each of the 13 defects, and the air check |
 | `PLAN.md` | the one-page plan |
 | `CONTRIBUTIONS.md` | who did what, and the tools used |
+| `profile.csv` | the de-identification profile, one row per attribute |
 | `src/curate.py` | inventory + rule + air check |
+| `src/deidentify.py` | applies the profile, writes `release/` and `key/` |
+| `src/leak_scan.py` | leak scan and checks on the release |
+| `src/shape_attack.py` | the Lab 5 shape attack on the release |
 | `outputs/` | every table in the report |
 | `serve/` | Orthanc compose file |

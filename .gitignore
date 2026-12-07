@@ -12,5 +12,6 @@ __pycache__/
 key/
 *.secret
 
-# experiments and throwaway releases
+# experiments, and the release (deidentify.py makes it again)
 scratch/
+release/

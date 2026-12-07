@@ -1,0 +1,7 @@
+scenario,released studies,re-identified,wrong match,ambiguous,no match,patient pinned
+"Lab 5 attack: shape, against the whole archive",4,0,0,3,1,0
+"shape, attacker applies our inclusion rule first",4,1,0,3,0,1
+shape + study date (ours are shifted),4,0,0,0,4,0
+"shape + sex + age, which we keep",4,2,0,2,0,4
+"change: every series cut to 11 slices, shape",4,0,0,4,0,0
+"change: cut to 11 slices, shape + sex + age",4,2,0,2,0,4

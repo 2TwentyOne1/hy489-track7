@@ -1,0 +1,58 @@
+tag,keyword,annex_e,action,option,why
+"(0010,0010)",PatientName,Z,pseudonym,,The name goes. We write the pseudonym here too so viewers and Orthanc show something useful.
+"(0010,0020)",PatientID,Z/D,pseudonym,,Keyed hash (HMAC-SHA256) of the PatientID. The clinical file joins on it. Only the hospital has the key.
+"(0010,0030)",PatientBirthDate,Z,empty,,"Birth date plus sex is close to unique. The study needs age, which we keep as PatientAge."
+"(0010,0040)",PatientSex,Z,keep,Retain Patient Characteristics,The study compares lung texture and sex changes lung size and density. It is a quasi-identifier and the attack counts it.
+"(0010,1010)",PatientAge,X,add,Retain Patient Characteristics,Not in the archive. We work out age in years on the scan day from the original dates. Coarser than a birth date.
+"(0008,0050)",AccessionNumber,Z,empty,,The order number. It joins straight back to the hospital RIS.
+"(0008,0090)",ReferringPhysicianName,Z,empty,,A clinician is a person too. The study does not need it.
+"(0020,0010)",StudyID,Z,empty,,Hospital numbering. Not needed.
+"(0008,0080)",InstitutionName,X/Z/D,remove,,All files are from one hospital. The study does not need to know which.
+"(0008,1010)",StationName,X/Z/D,remove,,Names the scanner. With a date it narrows down to a shift.
+"(0008,0020)",StudyDate,Z,shift,Retain Longitudinal Modified Dates,Moved by one offset per patient. P0's two scans stay 49 days apart.
+"(0008,0021)",SeriesDate,X/D,shift,Retain Longitudinal Modified Dates,Same offset as StudyDate.
+"(0008,0030)",StudyTime,Z,empty,,The study does not use time of day. Time plus station tells you the shift.
+"(0008,0031)",SeriesTime,X/D,remove,,Same as StudyTime.
+"(0008,1030)",StudyDescription,X,set,Clean Descriptors,Free text. The archive spells one protocol four ways. We write CT CHEST for all of them.
+"(0008,103E)",SeriesDescription,X,set,Clean Descriptors,Free text. We write CT CHEST AXIAL for all of them.
+"(0020,000D)",StudyInstanceUID,U,new uid,,New 2.25 UID from a keyed hash. One map for the whole collection.
+"(0020,000E)",SeriesInstanceUID,U,new uid,,Same map.
+"(0008,0018)",SOPInstanceUID,U,new uid,,"Same map. Also copied into the file meta (0002,0003)."
+"(0020,0052)",FrameOfReferenceUID,U,new uid,,Same map. It ties the slices of a series into one space.
+"(0008,0016)",SOPClassUID,,keep,,CT Image Storage. Not identifying.
+"(0008,0005)",SpecificCharacterSet,,keep,,How the text is encoded.
+"(0008,0008)",ImageType,,keep,,The rule uses it (ORIGINAL and not LOCALIZER).
+"(0008,0060)",Modality,,keep,,CT. Needed to know HU apply.
+"(0008,0070)",Manufacturer,,keep,,Not in Table E.1-1. The make of scanner changes texture values. Same value in every file.
+"(0018,0015)",BodyPartExamined,,keep,,The rule uses it. CHEST in every file.
+"(0018,0050)",SliceThickness,,keep,,Texture depends on it.
+"(0018,0060)",KVP,,keep,,Tube voltage changes HU noise. 120 in every file.
+"(0018,0088)",SpacingBetweenSlices,,keep,,Kept as it is. S2 has a wrong value and the curation log says so.
+"(0018,5100)",PatientPosition,,keep,,HFS. Needed to read the orientation.
+"(0020,0011)",SeriesNumber,,keep,,Order inside the study. Not identifying.
+"(0020,0013)",InstanceNumber,,keep,,Slice order.
+"(0020,0032)",ImagePositionPatient,,keep,,Real slice spacing comes from here. Positions are a possible fingerprint and the attack is where we check it.
+"(0020,0037)",ImageOrientationPatient,,keep,,Needed to read the slices as axial.
+"(0020,1041)",SliceLocation,,keep,,Same information as ImagePositionPatient.
+"(0028,0002)",SamplesPerPixel,,keep,,Needed to read the pixels.
+"(0028,0004)",PhotometricInterpretation,,keep,,Needed to read the pixels.
+"(0028,0010)",Rows,,keep,,Needed to read the pixels.
+"(0028,0011)",Columns,,keep,,Needed to read the pixels.
+"(0028,0030)",PixelSpacing,,keep,,Texture is measured in mm.
+"(0028,0100)",BitsAllocated,,keep,,Needed to read the pixels.
+"(0028,0101)",BitsStored,,keep,,Needed to read the pixels.
+"(0028,0102)",HighBit,,keep,,Needed to read the pixels.
+"(0028,0103)",PixelRepresentation,,keep,,Needed to read the pixels.
+"(0028,1050)",WindowCenter,,keep,,Display only. Not identifying.
+"(0028,1051)",WindowWidth,,keep,,Display only. Not identifying.
+"(0028,1052)",RescaleIntercept,,keep,,Turns pixels into HU. Missing in S8 and we put -1024 back (defect 4).
+"(0028,1053)",RescaleSlope,,keep,,Turns pixels into HU.
+"(0028,1054)",RescaleType,,keep,,Says the units are HU.
+"(7FE0,0010)",PixelData,,keep,Clean Pixel Data,Every slice is checked for burned-in text first. None of the 47 has any. The one image with a name in it (S7) was dropped at curation.
+"(0028,0301)",BurnedInAnnotation,,add,Clean Pixel Data,Set to NO after the check.
+"(0012,0062)",PatientIdentityRemoved,,add,,YES.
+"(0012,0063)",DeidentificationMethod,,add,,Short text naming this profile and the option codes.
+"(0012,0064)",DeidentificationMethodCodeSequence,,add,,The CID 7050 codes of the options we claim.
+"(0028,0303)",LongitudinalTemporalInformationModified,,add,Retain Longitudinal Modified Dates,MODIFIED. Tells the reader the dates are shifted.
+private tags,,X,remove,,None in the archive. Anything private would be removed. We do not claim Retain Safe Private.
+anything else,,,remove,,Any attribute not in this table is removed. The profile is a list of what we allow.
