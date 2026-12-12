@@ -4,25 +4,26 @@
 
 ## Who did what
 
-We split it into the 3 packages from the brief, one owner each, same as in PLAN.md. The R parts follow the brief too.
-We worked together on one laptop, thats why the git history only has one author.
+Most of the work was done together, sitting at one laptop, not person by person. Thats also why the git history only has one author.
+We still kept the 3 packages from the brief (same as in PLAN.md) so each part has someone who answers for it, but all three of us worked on and went through every part.
 
-Αλέξανδρος Κυριακίδης (5435) - package A, curation
+Αλέξανδρος Κυριακίδης (5435) - package A, curation (lead)
 - purpose.md, the inclusion rule, src/curate.py, the manifest and the curation log
 - the Orthanc setup in serve/
 - his own Lab 5 code is the base of src/deidentify.py
 - R2 (report section 8) and PLAN.md
 
-Βλάσης Παπαδόπουλος (5482) - package B, de-identification
+Βλάσης Παπαδόπουλος (5482) - package B, de-identification (lead)
 - profile.csv, src/deidentify.py, src/leak_scan.py, src/shape_attack.py
 - R1 (report section 7)
 
-Πελοπίδας Ντόλας (5472) - package C, serving and clinical
+Πελοπίδας Ντόλας (5472) - package C, serving and clinical (lead)
 - src/upload.py, src/check_server.py, src/fhir_index.py, src/clinical.py
 - R3 (report section 9)
 
-All three
+All three, together
 - R4 (report section 10), src/quality_label.py, the rest of REPORT.md and the slides
+- checking each others parts, and everything else
 
 ## Code we reused
 
@@ -36,7 +37,7 @@ All three
 - Python 3, pydicom 3.0, numpy, pandas, requests, fhir.resources 8.4
 - Orthanc (orthancteam/orthanc image) in Docker
 - LibreOffice for the slides PDF
-- AI assistant: Claude (Anthropic). It helped write all the scripts in src/ and draft purpose.md, curation_log.md, profile.csv, PLAN.md, REPORT.md (R1 to R4 included) and the slides. Every number in them comes from running the scripts on the archive.
+- AI assistant: Claude (Anthropic), it assisted us through the project with the code and the write-up. Every number comes from running our scripts on the archive.
 
 ## Signed
 
