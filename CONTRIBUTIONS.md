@@ -37,7 +37,7 @@ All three, together
 - Python 3, pydicom 3.0, numpy, pandas, requests, fhir.resources 8.4
 - Orthanc (orthancteam/orthanc image) in Docker
 - LibreOffice for the slides PDF
-- AI assistant: Claude (Anthropic), it assisted us through the project with the code and the write-up. Every number comes from running our scripts on the archive.
+- AI assistant: Claude (Anthropic), it assisted us through the project with the code and the write-up.
 
 ## Signed
 
