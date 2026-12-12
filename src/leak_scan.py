@@ -143,6 +143,22 @@ for path in files_under(RELEASE):
     if str(ds.get("BurnedInAnnotation", "")) != "NO":
         burned += 1
 
+# self-test: plant a surname, a study date and a station name (in a private tag)
+# into an in-memory copy of one released file and check the same search finds all three
+planted = pydicom.dcmread(files_under(RELEASE)[0])
+name = next(n for n in sorted(text_needles) if n.isalpha() and n.isupper())
+when = sorted(date_needles)[0]
+station = next(n for n in sorted(text_needles) if n.startswith("CT0"))
+planted.ImageComments = "seen by %s on %s" % (name, when)
+planted.add_new(0x00091001, "LO", station)
+found = set()
+for label, vr, text in all_values(planted):
+    for n in (name, when, station):
+        if n in text:
+            found.add(n)
+check("self-test: a planted surname, date and private tag are all found", len(found) == 3,
+      "%d of 3 found" % len(found))
+
 check("identifying values from the archive found in the release", not hits,
       "%d needles (%d text, %d dates, %d UIDs), %d hits" % (len(text_needles) + len(date_needles) + len(uid_needles),
                                                    len(text_needles), len(date_needles), len(uid_needles), len(hits)))

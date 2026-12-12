@@ -8,6 +8,7 @@ writes the release. Built from Αλέξανδρος Κυριακίδης's Lab 5
     key/                       secret, link table, UID map, crosswalk. Never in git
     outputs/release.csv        one row per released file
     outputs/deid_actions.csv   what was done to each attribute, and how often
+    outputs/deid_summary.csv   the counts printed at the end
 
 Run from the project folder, after curate.py:
     python src/deidentify.py
@@ -278,6 +279,19 @@ write(os.path.join(OUT, "release.csv"), release_rows,
 write(os.path.join(OUT, "deid_actions.csv"),
       [{"attribute": k[0], "action": k[1], "times": n} for k, n in sorted(actions.items())],
       ["attribute", "action", "times"])
+
+summary = [
+    ("instances released", len(release_rows)),
+    ("patients", len(links)),
+    ("studies", len(study_no)),
+    ("series", len(series_no)),
+    ("UIDs remapped", len(uid_map)),
+    ("intercepts put back", sum(1 for x in release_rows if x["intercept_added"])),
+    ("slices with burned-in text found", 0),     # the script stops if it finds any
+    ("attributes removed because not in the profile", sum(n for k, n in actions.items() if k[1].startswith("remove, not"))),
+    ("private tags removed", actions[("private tag", "remove")]),
+]
+write(os.path.join(OUT, "deid_summary.csv"), [{"what": a, "count": b} for a, b in summary], ["what", "count"])
 
 print("instances released:   %d" % len(release_rows))
 print("patients / studies / series: %d / %d / %d"

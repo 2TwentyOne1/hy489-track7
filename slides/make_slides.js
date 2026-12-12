@@ -225,15 +225,16 @@ rows5.forEach(([head, body], i) => {
     isTextBox: true, objectName: "deid body " + (i + 1) });
 });
 outputCard(s, 6.5, 1.6, 6.23, 3.6, "$ python src/leak_scan.py", [
+  PASS("self-test: 3 planted leaks found"),
   PASS("202 identifying values: 0 hits"),
   PASS("private tags: 0"),
   PASS("attributes outside profile: 0"),
   PASS("gap between studies: 49 -> 49 days"),
   PASS("no date equals an original"),
   PASS("air: -1000.2 ... -999.7 HU"),
-  { text: "... 11 of 11 checks pass", color: C.accent4 },
+  { text: "... 12 of 12 checks pass", color: C.accent4 },
 ], "leak output");
-s.addText("We tested the scan too: a planted name, date and private tag were all caught.",
+s.addText("The self-test plants a surname, a date and a private tag in a copy. All three are caught.",
   { x: 6.5, y: 5.45, w: 6.23, h: 0.75, fontSize: 15, italic: true, color: C.accent3, margin: 0, isTextBox: true, objectName: "leak note" });
 s.addNotes("The profile has one row per attribute, starting from PS3.15 Annex E. Anything not in the profile is removed. The pseudonym is a keyed hash, so you can't brute-force it without the key. Dates move per patient, so intervals survive. The leak scan takes 202 identifying values from the original archive and looks for every one of them in every released file. Zero hits. And we planted leaks to check the scan actually finds them.");
 

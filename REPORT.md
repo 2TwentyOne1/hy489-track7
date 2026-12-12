@@ -1,48 +1,119 @@
-# Report - Track 7: An imaging research collection
+# An imaging research collection: chest CT for a lung texture study
 
-Team: Αλέξανδρος Κυριακίδης, Βλάσης Παπαδόπουλος, Πελοπίδας Ντόλας
+**Track:** 7 · **Group:** Αλέξανδρος Κυριακίδης (AM ______), Βλάσης Παπαδόπουλος (AM ______), Πελοπίδας Ντόλας (AM ______) · **Date:** 13 December 2026
 
-Draft. We wrote it before `project/REPORT_TEMPLATE.md` was in the course repo. When the template is out, we move these sections into it.
+Every number in this report is in a file in `outputs/`, and the README says which script writes each file.
 
-Every number here comes from a table in `outputs/`. The README says which script makes each one.
+## 0. Summary
+
+A radiomics group wants chest CT to compare lung texture in adult smokers and non-smokers. We asked what that study needs from the Lab 4 archive, and how much re-identification risk comes with keeping it.
+
+An inclusion rule kept 47 of 84 instances, from 3 patients. A profile justified row by row from PS3.15 Annex E de-identified them, with keyed pseudonyms and per-patient date shifts. We served them from Orthanc over DICOMweb, indexed them with FHIR, and attached age, sex and smoking status through the pseudonym.
+
+No identifying value survives: the leak scan finds 0 of 202 values, and QIDO answers contain none. The Lab 5 shape attack finds at most 1 of 4 studies. But the sex and age the study needs point every study to the right patient for anyone holding the hospital's records, so the collection is pseudonymous, not anonymous. The quality label is grade E, because every smoking status was recorded 2.8 to 10 years before the scan.
+
+The limit to know: 3 synthetic patients and 1 smoker test the pipeline, but they can't answer the question.
+
+# Part I: the technical work
 
 ## 1. The question
 
 What does a lung texture study on adult chest CT need from the images, and how much re-identification risk comes with keeping it?
 
-The study compares lung texture on chest CT between smokers and non-smokers. It measures HU values inside the lungs, slice by slice (2D), and averages them per series. So it needs chest CT with correct HU values and pixel sizes. For each scan it also needs the patient's age, sex and smoking status.
+The study is for a radiomics research group. It compares lung texture on chest CT between adult smokers and non-smokers. On each axial slice it takes the HU values inside the lungs, works out simple numbers like the mean and spread, and averages them per series. So it needs chest CT with correct HU values and pixel sizes. For each scan it also needs the patient's age, sex and smoking status.
 
-## 2. Design
+This matters because the hospital has to decide what to hand over. Every attribute the study needs is one more thing an attacker can use, and the brief reminds us that Lab 5 matched 7 of 10 released studies on their shape alone. Our question puts the study's needs and that risk side by side.
 
-The work runs in one direction: archive, curation, de-identification, server, FHIR index, clinical file. Nothing goes back.
+The question is the same as in our plan.
 
-- **Curation.** An inclusion rule with 11 conditions, checked in order. The first one that fails is the reason a file is dropped. The rule uses coded tags (Modality, ImageType, BodyPartExamined), never the free-text descriptions.
-- **De-identification.** A profile with one row per attribute (`profile.csv`). It starts from PS3.15 Annex E and claims five options: Basic, Clean Pixel Data, Clean Descriptors, Retain Longitudinal Modified Dates and Retain Patient Characteristics. Anything not in the profile is removed, so the profile is a list of what we allow.
-- **Pseudonyms and UIDs.** Both come from an HMAC-SHA256 with a secret key. The same patient always gets the same pseudonym, and the same UID always gets the same new UID. Dates move by one offset per patient, between -365 and +365 days and never 0.
-- **The key.** `key/` holds the secret, the link table, the UID map, the crosswalk and the cohort link. It never goes into git. Whoever holds it plays the hospital.
-- **Serving.** Orthanc with DICOMweb. Only files from `release/` are uploaded, and the upload script refuses any file that isn't marked de-identified.
-- **FHIR.** The index is built from what the server answers, not from what we meant to send.
+## 2. The data
 
-## 3. What we did
+We used three files from the course repository:
+- `labs/lab04/data/archive/`: 85 files, of which 84 are DICOM instances from 9 patients, 10 studies and 12 series, plus the migration notes.
+- `labs/lab01/data/patients.csv`: only LAST, FIRST, BIRTHDATE and GENDER, to find each patient in the cohort.
+- `labs/lab01/data/observations.csv`: only the rows with LOINC 72166-2, tobacco smoking status.
 
-**Curation.** We kept 47 of the 84 instances: 4 series in 4 studies from 3 patients. Each of the 13 Lab 4 defects has a decision in `curation_log.md`. The one repair is S8, which had no RescaleIntercept, so air read +24 HU. We put -1024 back in the released copy, and air reads -999.8 afterwards. Two series are each missing one slice (S2 and S9). We keep them with a flag because the analysis is 2D.
+We didn't use any other cohort column, such as SSN, address, income or ethnicity, or the conditions, medications and encounters. The study doesn't need them.
 
-**De-identification.** `src/deidentify.py` is built from Αλέξανδρος Κυριακίδης's own Lab 5 code.
-- Names, IDs, birth date, accession number, the referring doctor, institution, station, study ID and times are removed or emptied.
-- Descriptions become CT CHEST and CT CHEST AXIAL.
-- Sex is kept. Age in years on the scan day is added as PatientAge, worked out before the birth date goes.
-- 59 UIDs are remapped: 47 SOP, 4 study, 4 series and 4 frame of reference.
-- Every slice is checked for burned-in text with the Lab 5 detector before anything is written. None of the 47 has any. The one image with a name drawn into it (S7) was dropped at curation.
+From the images we use Modality, ImageType and BodyPartExamined for the rule. For the measurements we use RescaleSlope, RescaleIntercept, PixelSpacing, SliceThickness and ImagePositionPatient. PatientSex is kept, and the birth date is used once to work out age before it is removed.
 
-**Leak scan.** `src/leak_scan.py` collects 202 identifying values from all 84 archive files: 61 names and IDs, 29 dates and 112 UIDs. It looks for each one in every attribute of every released file, file meta and sequences included. To make sure the scan works, we planted a name, a date and a private tag in a test copy, and it found all three.
+What is wrong with the data, sorted by the Week 7 dimensions (`outputs/manifest.csv`, `curation_log.md`):
 
-**Serving.** `src/upload.py` sends the 47 files with STOW-RS, one request per study. `src/check_server.py` then checks the server using only DICOMweb. QIDO counts every study and series against the manifest, searches every returned value for identifying data, and tries to find patients by their real ID, surname, UID and study date. WADO-RS pulls all 47 instances back, compares the pixels with what we sent, and measures air again.
+- **Completeness.** S8 has no RescaleIntercept, so its pixels aren't in HU. S2 and S9 each miss one slice in the middle. S4 (MR) has no PixelSpacing.
+- **Correctness.** One S9 file is cut off in the middle of its pixels. A derived copy in S8 reuses the SOPInstanceUID of another slice. The chest X-ray in S3 is stored inverted.
+- **Concordance.** One study (S6) mixes two patients. Two patients' headers disagree with the cohort, one on sex and one on surname. P0 has two spellings of his name. One protocol is written four ways in StudyDescription. S2's SliceThickness says 3 mm while SpacingBetweenSlices says 5 mm.
+- **Plausibility.** Air in S8 reads +24 HU instead of -1000.
+- **Currency.** The smoking status on record is 2.8 to 10 years older than the scan (`outputs/quality_currency.csv`). For our only smoker it is 10 years old. This affects the question directly: we are comparing smokers and non-smokers using a label that may no longer be true.
 
-**FHIR.** `src/fhir_index.py` writes one Patient per pseudonym, one ImagingStudy per study and one Endpoint for the DICOMweb address (FHIR R5). The Patient carries the pseudonym, the sex and a `PSEUDED` security label, and nothing else. All 8 resources validate with `fhir.resources`, the package Lab 2 used.
+## 3. Method
 
-**Clinical file.** `src/clinical.py` runs on the hospital's side, because it needs the key. It finds each patient in the Lab 1 cohort by surname, first name, birth date and sex. It takes age on the scan day and the last smoking status (LOINC 72166-2) recorded on or before the scan. The output has six columns: pseudonym, study UID, age, sex, smoking status and group. It has no dates, names or cohort IDs.
+The work runs one way, and nothing goes back:
+
+`curate.py` → `deidentify.py` → `leak_scan.py` → `upload.py` → `check_server.py` → `fhir_index.py` → `clinical.py` → `shape_attack.py` and `quality_label.py`
+
+**Curation (`src/curate.py`).**
+- An inclusion rule with 11 conditions, checked in order. The first one that fails is the reason written into the manifest. The rule is in `purpose.md`.
+- It uses coded tags (Modality, ImageType, BodyPartExamined) and never the descriptions, which spell one protocol four ways.
+- We chose a 2D analysis. In 2D a missing slice costs one slice, so S2 and S9 stay in with a flag. 3D would have left only P0's two scans.
+- We match the cohort exactly on surname, first name, birth date and sex. We rejected a looser match, because then a person would have to check every near match.
+- Air is measured in four 8 × 8 corners of every slice. The only repair we allow is putting back a missing RescaleIntercept, and only when that brings air to -1000.
+
+**De-identification (`profile.csv`, `src/deidentify.py`).**
+- **The profile.** One row per attribute in the kept files. Each row gives the Table E.1-1 code, our action, the option that allows it and a reason.
+- **Allow-list.** Anything not in the profile is removed, and so is every private tag. We rejected using the Lab 5 table as it was, because that releases any attribute the table doesn't mention unchanged.
+- **Options claimed:** Basic, Clean Pixel Data, Clean Descriptors, Retain Longitudinal Modified Dates and Retain Patient Characteristics.
+- **Pseudonyms and UIDs.** Both are HMAC-SHA256 with a secret key, so nobody can test a guess without the key. The pseudonym also goes into PatientName, which PS3.15 allows, so viewers show something useful.
+- **Dates.** They move by one offset per patient, between -365 and +365 days and never 0. We rejected removing dates, which would lose the 49 days between P0's scans. We also rejected one offset for the whole archive, which would keep the hospital's calendar.
+- **Age and sex.** Age in years on the scan day goes in as PatientAge instead of the birth date. Sex is kept.
+- **Descriptions** become CT CHEST and CT CHEST AXIAL.
+- **Burned-in text.** Every slice is checked with the Lab 5 text detector before anything is written, and the script stops if it finds any. We rejected blanking regions on CT slices, because that would change the pixels the study measures. The one image with a name drawn into it was a screen capture, and curation already dropped it.
+- **The key.** The secret, link table, UID map and crosswalk go in `key/`, never in git. Whoever holds `key/` plays the hospital.
+
+**Leak scan (`src/leak_scan.py`).**
+- It collects every name, ID, date and UID from all 84 archive files and searches for each one in every attribute of every released file, file meta and sequences included.
+- It also checks private tags, the allow-list, the UIDs, the date gap, the counts and air.
+- A self-test plants a surname, a date and a private tag in a copy and checks all three are found.
+
+**Serving (`src/upload.py`, `src/check_server.py`).**
+- STOW-RS, one request per study. The script refuses any file that isn't marked de-identified, because Orthanc keeps whatever it receives.
+- The checks use only DICOMweb, the way an outsider would see the server:
+  - QIDO with includefield=all for every study, series and instance
+  - QIDO searches by real identifiers
+  - WADO-RS for every instance
+
+**FHIR (`src/fhir_index.py`).**
+- One Patient per pseudonym (pseudonym, sex and a PSEUDED security label), one ImagingStudy per study and one Endpoint for the DICOMweb address.
+- It is built from the QIDO answers, not from our own files, so it describes what is actually served. It is validated with `fhir.resources` (R5).
+
+**Clinical file (`src/clinical.py`).**
+- It runs on the hospital side because it needs the key.
+- For each study it writes age on the scan day, sex, and the last smoking status recorded on or before the scan. There are no dates, names or cohort IDs.
+
+**Attack (`src/shape_attack.py`).**
+- **The fingerprint** is Lab 5's: modalities, number of series and number of instances per study. We also try it with what our release keeps (sex, age and the shifted date).
+- **The attacker** holds the hospital's archive and knows everything we publish, so they apply our inclusion rule to their own copy first.
+- **Scoring.** A guess counts only if it is right, which we check with the key's UID map.
+- **Changes tried:** cutting every series to 11 slices, and age in 20-year bands.
+
+**Quality label (`src/quality_label.py`).** The five dimensions and the grading of `lectures/week11/catalogue.py`, with the checks rewritten for images (section 8.2).
+
+**What came from course code.**
+- **Our own Lab 5 code (Αλέξανδρος Κυριακίδης's).** The pseudonym, UID remapping, date shift and text detector in `deidentify.py` come from his `pseudonym.py`, `deident.py` and `pixels.py`.
+- **The course's `lab05/src/verify.py`** gave the idea of the leak search and the shape fingerprint.
+- **The Week 4 compose file** runs Orthanc. We changed the image to `orthancteam/orthanc` because the course image has no ARM build.
+- **The Week 11 grading** comes from `catalogue.py`.
+- **Our own additions:**
+  - the inclusion rule and curation
+  - the allow-list profile for this study
+  - STOW, QIDO and WADO checks
+  - the FHIR index
+  - the clinical join
+  - the scored attack with its changes
+  - the label for images
 
 ## 4. Results
+
+**Curation** (`outputs/manifest.csv`, `outputs/series.csv`):
 
 | | archive | kept | on the server |
 |---|---|---|---|
@@ -51,131 +122,264 @@ The work runs in one direction: archive, curation, de-identification, server, FH
 | studies | 10 | 4 | 4 |
 | patients | 9 | 3 | 3 |
 
-- **Leak scan of the release:** 11 of 11 checks pass, with 0 hits from 202 identifying values. There are no private tags and no attributes outside the profile. P0's two scans are still 49 days apart, and no released date equals an original one.
-- **QIDO:** 2,143 returned values with 0 identifying hits. Searching by the 9 real PatientIDs, 9 surnames, 4 original study UIDs and 4 original dates returns nothing.
-- **WADO-RS:** 47 of 47 instances retrieved, with identical pixels and 0 identifying values in the headers.
-- **Air:** -1000.2, -999.7, -999.9 and -999.8 HU, the same in the archive (after the S8 fix), in the release and on the server.
-- **Clinical file:** 1 smoker (P0, two scans) and 2 never-smokers.
-- **Lung HU:** mean -800 HU and SD 12 HU in every series. The images are synthetic phantoms, so this shows the pipeline works and says nothing about smoking.
+Each of the 13 defects has a decision. S8's intercept is the one repair: air went from +24.2 HU as stored to -999.8 HU (`outputs/air_check.csv`).
 
-**The shape attack.** The attacker holds the hospital's archive and tries to tell which released study is which. A study counts as re-identified when exactly one archive study matches it and that match is the right one. We assume the attacker knows everything we publish, so they apply our inclusion rule to their own copy first.
+**De-identification** (`outputs/deid_summary.csv`, `outputs/deid_actions.csv`). 47 instances released, 59 UIDs remapped, 12 intercepts put back, 0 slices with burned-in text, 0 private tags, and 0 attributes outside the profile.
 
-| what the attacker compares | re-identified | ambiguous | no match | patient found |
+**Leak scan** (`outputs/leak_scan.csv`). 12 of 12 checks pass:
+- 202 identifying values (61 text, 29 dates, 112 UIDs) with 0 hits
+- the planted surname, date and private tag all found
+- P0's two scans still 49 days apart
+- no released study date equal to an original one
+
+**Server** (`outputs/stow.csv`, `outputs/qido_check.csv`, `outputs/qido_counts.csv`). 9 of 9 checks pass:
+- 47 sent, 47 stored, 0 failed
+- instances per series match the manifest: S1 12/12, S2 12/12, S8 12/12, S9 11/11
+- 2,143 QIDO values with 0 identifying hits
+- searching by 9 real PatientIDs, 9 surnames, 4 original study UIDs and 4 original dates returns 0 results
+- WADO-RS: 47 of 47 retrieved, pixels identical, 0 hits in the headers
+
+**Air** (`outputs/air_check_release.csv`, `outputs/air_check_server.csv`). -1000.2, -999.7, -999.9 and -999.8 HU, the same in the release and on the server.
+
+**FHIR** (`outputs/fhir_check.csv`). 8 resources, 0 validation errors, every reference resolves, 47 instances to match the manifest.
+
+**Clinical file** (`outputs/clinical.csv`). 1 smoker (P0, 37, two scans) and 2 never-smokers (women aged 41 and 52).
+
+**Lung HU** (`outputs/air_check_server.csv`). Mean -799.9 to -800.1 HU and SD 12.1 to 12.2 HU in every series. These are phantoms, so this shows the pipeline works and says nothing about smoking.
+
+**The shape attack** (`outputs/attack.csv`, `outputs/attack_cost.csv`). The table covers all 4 released studies:
+
+| what the attacker compares | re-identified | ambiguous | no match | studies pointing to the right patient |
 |---|---|---|---|---|
-| shape (Lab 5), against the whole archive | 0 | 3 | 1 | 0 |
-| shape, after applying our rule | 1 | 3 | 0 | 1 |
+| shape (Lab 5), whole archive | 0 | 3 | 1 | 0 |
+| shape, after our rule | 1 | 3 | 0 | 1 |
 | shape + study date | 0 | 0 | 4 | 0 |
-| shape + sex + age | 2 | 2 | 0 | 4 |
-| every series cut to 11 slices: shape | 0 | 4 | 0 | 0 |
+| shape + sex + age (as released) | 2 | 2 | 0 | 4 |
+| cut to 11 slices: shape | 0 | 4 | 0 | 0 |
 | cut to 11 slices: shape + sex + age | 2 | 2 | 0 | 4 |
-| age in 20-year bands: shape + sex + band | 2 | 2 | 0 | 4 |
-| both changes: cut + sex + 20-year band | 0 | 4 | 0 | 2 |
+| 20-year age bands: shape + sex + band | 2 | 2 | 0 | 4 |
+| both changes: cut + sex + band | 0 | 4 | 0 | 2 |
 
-The table covers all 4 released studies.
+What the table shows:
+- **Curation already changed the shapes.** The Lab 5 attack gets 0 of 4 against the whole archive.
+- **An attacker who applies our rule gets 1 of 4:** S9, the only series with 11 slices.
+- **The shifted dates defeat a date attack completely.**
+- **The sex and age we keep point all 4 studies to the right patient.** P0's two scans share his sex and age, and the other two patients differ.
+- **Cutting every series to 11 slices costs 3 of 47 slices (6.4%) and fixes shape.** On its own it does nothing against sex and age. Age bands on their own do nothing either, because S9 still stands out.
+- **Both changes together bring it to 2 of 4.** The two women look alike, but P0 is the only man.
 
-Lab 5 matched 7 of 10 studies on shape alone. Our collection starts at 0 of 4, because curation already changed the shapes. An attacker who applies our rule gets 1 of 4: S9, the only series with 11 slices. Cutting every series to 11 slices brings that to 0. The cost is 3 of 47 slices (6%), which matters little in a 2D study.
+**Quality label** (`outputs/quality_label.csv`). Grade E on the worst dimension (currency) and grade C on the mean (section 8.2).
 
-The cut alone doesn't help once sex and age are added. Together they point to the right patient for all 4 studies, because P0's two scans share the same age and sex and the other two patients differ. Age in 20-year bands alone doesn't help either, because S9 still stands out by its 11 slices.
+**Answer to the question.** The images need HU and geometry attributes, and those cost little. The study also needs age, sex and smoking status for each scan. With 3 patients, those let anyone holding the hospital's records re-identify everyone. Coarsening both the shape and the age saves 2 of 4 studies, and the one man is still found. The collection is pseudonymous. What protects it is who gets it and under what rules (sections 7 and 10).
 
-Both changes together bring it down to 0 studies re-identified, with 2 of 4 still pointing to their patient. The two women become indistinguishable from each other. P0 is the only man, so sex alone still finds him. The cost is 3 slices plus an age known only within 20 years, which is a coarse adjustment for a texture study. That's the best we got without dropping sex, and the study needs sex.
+## 5. What did not work
 
-**Answer to our question.** The images need the HU and geometry attributes. The study needs age, sex and smoking status per scan. Keeping them as they are lets anyone who holds the hospital's records re-identify all 3 patients. Coarsening both the shape and the age saves 2 of the 4 studies, and the one man is still found. The collection is pseudonymous, not anonymous. What protects it is who gets it and under what rules (R1, R4), not the data itself.
+**FHIR failed validation the first time.**
+- Orthanc's QIDO with includefield=all leaves StudyDescription out at study level, even though we sent it.
+- We passed the empty value into FHIR, FHIR allows no empty strings, and 4 of the 8 resources failed.
+- **The fix:** we now ask for the field by its tag (includefield=00081030) and leave out anything that comes back empty.
+- We only found this because the index is built from what the server answers.
 
-## 5. Limits
+**The course's Orthanc image didn't run.** The Week 4 compose file uses `jodogne/orthanc-plugins`, which has no ARM build. On our ARM laptop it exits at once. We switched to `orthancteam/orthanc`, from the same authors.
 
-- 3 patients and 1 smoker can't answer the study question. They are enough to test the pipeline.
-- The images are phantoms, all from one scanner model at 120 kVp. The lung values are identical across patients.
-- The leak scan only finds values we already know are identifiers. Something we didn't think of would not be found.
-- The burned-in text detector finds bright text bands. It would miss text drawn in mid-grey.
-- The cohort link is an exact match. Real data would need a person to check near matches.
-- Smoking status is the last one recorded before the scan, which may be years old.
-- We tried the 11-slice cut and 20-year age bands but did not apply them to the release. They help only together, and the one man is still found. Whether to apply them is a decision for the group and the research team.
+**Our first fix for the attack didn't work.** Cutting series to 11 slices removed the shape signal and changed nothing once sex and age were added. Age bands alone didn't help either. Only both together did anything, and even then the one man is found by sex alone. We tried both changes but didn't apply them to the release. The study needs sex, and banding age to 20 years is coarse for a texture study, so that trade-off is for the research group to decide.
 
-## 6. One thing that did not work
+Results we don't trust:
+- **The lung HU values** are the same in every patient, because the phantoms are made that way.
+- **The smoking status** is 2.8 to 10 years old, so "smoker" and "never smoker" may be wrong at the time of the scan.
+- **The leak scan** only finds values we already know are identifiers. Something like a name typed into a free-text field by hand would get past it if we didn't list it.
+- **The text detector** only finds text drawn near the brightest value. Text in mid-grey would get past it.
 
-The FHIR ImagingStudy files failed validation the first time. Orthanc's QIDO answer with `includefield=all` leaves out StudyDescription at study level. We passed the empty string into FHIR, and FHIR doesn't allow empty strings. We now ask for the field by tag (`includefield=00081030`) and leave out any field that comes back empty. It's a small case of the server not returning everything we sent, which is why the index is built from QIDO and checked.
+What the code can't handle:
+- Compressed pixel data. We only tested uncompressed files.
+- Private tags we would want to keep. All of them are removed.
+- A patient who isn't an exact cohort match. These are dropped, not reviewed.
 
-## 7. The data and regulatory package
+## 6. If the data were real
 
-### R1 Governance
+**What would break.**
+- A real archive has what this one doesn't: vendor private tags, overlays, text in mid-grey, names inside nested sequences, compressed pixels, and Greek names that tools mangle.
+- Our allow-list would still remove unknown attributes, but the text detector and the leak scan would miss things.
+- An exact cohort match would fail on transliteration and typos.
+- The key, a file on a laptop, would be the weakest point.
 
-We write it as the Five Safes from Week 10, plus an end paragraph.
+**What would change.**
+- With hundreds of patients, sex and age would no longer single people out on their own. We would then measure how many patients share each combination of sex, age band and series shape, and set a minimum group size before release.
+- Chest CT can show body shape and implants, so we would review images by eye, not only headers.
+- The key would move to a key management service run by someone outside the project, with every use logged.
 
-**Project.** A radiomics research group wants to compare lung texture on chest CT between adult smokers and non-smokers. The controller is PAGNI University Hospital, Heraklion, which holds the imaging archive and the cohort. The principal investigator is the head of the radiomics group, played in this project by Βλάσης Παπαδόπουλος. The data is synthetic. On real data this would need ethics approval and a data protection impact assessment before any file is prepared.
+**What we would need before trusting a result on real patients:**
+- Hundreds of patients, enough smokers and non-smokers in each age and sex group, and several scanners, with the differences between scanners corrected.
+- Smoking status recorded close to the scan, ideally as pack-years.
+- Contrast status known from a coded field, not assumed from descriptions.
+- Texture features validated on a test set they weren't developed on.
+- On the governance side: ethics approval, a DPIA, a data permit or agreement, and a secure place for the group to work (section 7).
 
-**People.** Only the radiomics group, named in the agreement, gets access, each person with their own account. On the hospital side, only the person holding the key (Αλέξανδρος Κυριακίδης in this project) can link a pseudonym to a patient. With synthetic data we skipped training and signed confidentiality statements. On real data both would be needed.
+# Part II: the data and regulatory package
 
-**Setting.** The images are served from Orthanc over DICOMweb on the hospital's side. Here it runs on a laptop with one shared login and no TLS. On real data it would need TLS, one account per user, an access log someone actually reads, and no port open to the internet. The research group should work inside the hospital's environment rather than download the files.
+## 7. Governance
 
-**Data.** The group gets two things joined by one pseudonym: the 47 de-identified images, and the clinical file with age, sex and smoking status for each scan. The pseudonym is an HMAC of the hospital's PatientID with a secret key. The hospital holds the key, the link table, the UID map, the crosswalk and the cohort link, kept away from the release (`key/`, never in git). The research group never sees the key. Our own attack shows that sex and age still point to every patient for anyone with the hospital's records. So this is personal data under GDPR, and we treat it as such.
+The data is synthetic, so none of these controls were needed for our project. Each paragraph says what we did and what it would have to be on real data.
 
-**Outputs.** Only aggregate texture results leave, never images or per-patient rows. With 1 smoker, any result split by group describes that one person, so results by group can't be published from this collection. Week 10's threshold of at least 5 per cell rules them out.
+### 7.1 The controller
 
-**End.** At the end of the project the group deletes its copies, and the hospital deletes the release and the key. Orthanc keeps every file it receives in its storage volume (`orthanc-db`), so deleting the release folder isn't enough. The server's storage has to be wiped too (`docker compose down -v`), along with any backups. Deleting the key doesn't make the data anonymous, because sex, age and shape still point to the patients for anyone who has the archive.
+The controller is PAGNI University Hospital, Heraklion. It holds the imaging archive and the cohort, and it decides what goes into the release and why. The principal investigator is the head of the radiomics group, played in this project by Βλάσης Παπαδόπουλος. The group becomes a controller for its own analysis once it has the data. The hospital's data protection office holds the key, played here by Αλέξανδρος Κυριακίδης. On real data the hospital's DPO would sign off on the release.
 
-### R2 Description and label
+### 7.2 The basis
 
-**Dataset description (Article 77).** Article 77(1) asks for the source, scope, main characteristics and nature of the data, and the conditions for making it available.
-- **Source:** the imaging archive of PAGNI University Hospital, the Lab 4 export. Synthetic data made by the course's generator, not real patients.
-- **Scope:** adult chest CT. 3 patients, 4 studies, 4 axial series, 47 instances, plus a clinical file with 4 rows.
-- **Main characteristics:** CT, 128 × 128 pixels, 0.7 mm pixel spacing, 3 to 5 mm slices, calibrated in HU. Dates shifted per patient. De-identified with PS3.15 Annex E and five options.
-- **Nature:** pseudonymised personal health data. Imaging studies are a priority category of EHR data under Article 14(1)(d) ("medical imaging studies and related imaging reports"), so for secondary use they fall under Article 51(1)(a), "electronic health data from EHRs". Smoking status is behavioural, so it falls under Article 51(1)(b), "data on factors impacting on health".
-- **Conditions:** a data permit for scientific research. Access is to pseudonymised data inside the hospital's environment.
+On real data, the hospital would rely on GDPR Article 6(1)(e), a public hospital's public task. Because this is health data, it would also need Article 9(2)(j), scientific research, with the Article 89 safeguards we built: pseudonymisation, minimisation and dates shifted per patient. Under the EHDS, from 2029, the group would instead apply for a data permit under Article 68, for scientific research under Article 53(1)(e). The study would also need ethics approval and a DPIA. None of this applies to synthetic data.
 
-**Quality and utility label (Article 78).** The brief asks for completeness and plausibility per series. Our curation decisions are that label.
+### 7.3 The access route
 
-| series | slices | completeness | plausibility |
-|---|---|---|---|
-| S1 | 12 of 12 | complete | air -999.9 HU, spacing 5 mm throughout |
-| S2 | 12, one gap of 10 mm | one slice missing | air -1000.2 HU. SliceThickness says 3 mm and SpacingBetweenSlices says 5 mm. We use ImagePositionPatient |
-| S8 | 12 of 12 | complete, derived duplicate dropped | air +24 HU as stored, -999.8 HU after putting RescaleIntercept back |
-| S9 | 11 of 12 | one file cut short, dropped | air -999.7 HU |
+The group asks the hospital, or later the health data access body, and an agreement names each person who gets access. Each person gets their own read-only account on the hospital's Orthanc over DICOMweb, and the clinical file is in the same environment. In our project Orthanc runs on a laptop with one shared login and no TLS. On real data it would need TLS, one account per person, no port open to the internet, and an access log someone actually reads. Week 10 showed what happens to a log nobody can keep up with. The group would work inside the hospital's environment and not download the images.
 
-The rest of Article 78(3), in short:
-- (a) **Documentation:** `purpose.md`, `profile.csv` and the manifest. DICOM for the images, FHIR R5 for the index.
-- (c) **Quality management:** every file has a recorded decision, and every check is a script that can be rerun. We have no bias review beyond saying the sample is 3 people.
-- (d) **Coverage:** 3 adults aged 37 to 52, two women and one man, from one hospital and one scanner model. It doesn't represent any population.
-- (f) **Modifications:** linked to the Lab 1 cohort through the pseudonym. One repair (the S8 intercept).
+### 7.4 The data
 
-**Permit paragraph (Article 53).** The purpose is scientific research under Article 53(1)(e), and point (ii) covers training, testing and evaluating algorithms. The research group's plan to build a radiomics model fits there. Article 68(1)(b) asks for data that is necessary and proportionate. We release three clinical variables and no exact dates, birth dates or descriptions. Article 68(1)(c) asks why pseudonymised data is needed instead of anonymised data. The study needs age, sex and smoking status for each scan, and it needs to know that two scans belong to the same person. Our attack shows those variables alone point to every patient. So the collection can't be made anonymous without losing what the study needs, and that is the justification.
+The group gets the 47 de-identified images and the clinical file, joined by one pseudonym: an HMAC of the hospital's PatientID with a secret key. The clinical file holds age, sex and smoking status for each scan, and nothing else. The key, link table, UID map, crosswalk and cohort link stay with the hospital and never leave `key/`. The group never sees them. Our attack shows sex and age still point every study to the right patient for anyone with the hospital's records, so this is personal data, and it is treated as such.
 
-### R3 Classification
+### 7.5 The outputs
 
-**The collection.** It is not a medical device. It is a set of images and a table with no intended medical purpose of its own. It doesn't give anyone information to diagnose or treat a patient. MDR Rule 11 doesn't apply, and it isn't an AI system under the AI Act.
+Only aggregate results leave, never images or per-patient rows, and the hospital checks each output before release. With 1 smoker, any result split by group describes one person, so no result by group can leave this collection. Week 10's threshold of at least 5 per cell rules it out, and Week 10's differencing attack shows two approved outputs can still isolate a person. On real data, every requested output would be logged with what it released.
 
-**The radiomics model.** Its likely intended purpose: "from a chest CT, estimate whether the lungs show smoking-related texture changes, to help a radiologist decide whether to refer the patient for lung function testing."
-- **MDR Rule 11.** It is software with a medical purpose. It gives information used to make a diagnostic decision, so it is at least class IIa. A wrong answer would delay a referral, which isn't death or serious deterioration on its own, so we stop at IIa. If the purpose grew to lung cancer screening, a miss could lead to serious deterioration and the class would become IIb.
-- **AI Act Article 6(1).** It is part of a product covered by the MDR (Annex I), and class IIa needs a notified body. So it is high-risk, with obligations from 2 August 2028 (the date given in the Week 12 lecture).
-- **While it stays in the research group and isn't placed on the market,** these obligations don't apply yet. The classification is about what it would be if it were.
+### 7.6 The end
 
-**Annex IV elements.** Our work can feed only part of the technical documentation:
-- **2(d) data requirements, provenance and cleaning:** from our purpose, manifest, curation log, profile and quality label.
-- **2(g) testing:** only partly. The air check and the lung HU table show the calibration of the inputs, not how well the model performs.
+At the end of the project the group deletes its copies, and the hospital deletes the release. Orthanc keeps every file it receives in its storage volume, so deleting the release folder isn't enough. The volume and its backups have to be wiped too. For us that is `docker compose down -v`. The key is kept as long as the retention period says, then destroyed. Destroying it doesn't make the data anonymous, because sex, age and shape still point to the patients for anyone who has the archive.
 
-The rest need a person:
-- 1(a) the intended purpose
+## 8. Dataset description and quality label
+
+### 8.1 Article 77 description
+
+Article 77(1) asks for the source, scope, main characteristics and nature of the data, and the conditions for making it available.
+
+- **Source:** the imaging archive of PAGNI University Hospital (the Lab 4 export) and its patient cohort (Lab 1). It is synthetic, made by the course's generator, not real patients.
+- **Scope:** adult chest CT. 3 patients aged 37 to 52 (two women, one man), 4 studies, 4 axial series and 47 instances, with a clinical file of 4 rows.
+- **Main characteristics:** CT at 120 kVp from one scanner model, 128 × 128 pixels, 0.7 mm pixel spacing and 5 mm slice spacing, calibrated in HU (`outputs/quality_by_series.csv`). Dates are shifted per patient. It is de-identified with PS3.15 Annex E and five options (`profile.csv`), and indexed in FHIR R5.
+- **Nature:** pseudonymised personal health data.
+  - The images are "medical imaging studies and related imaging reports", a priority category under Article 14(1)(d). For secondary use that makes them Article 51(1)(a), "electronic health data from EHRs".
+  - Smoking status falls under Article 51(1)(b), "data on factors impacting on health".
+- **Conditions:** a data permit for scientific research, with access to the pseudonymised data inside the hospital's environment only.
+
+### 8.2 Article 78 quality and utility label
+
+Computed by `src/quality_label.py` with `catalogue.py`'s five dimensions and grades (A at 95, B at 85, C at 70, D at 50, E below). Each dimension scores as its worst check.
+
+| dimension | worst check | worst | grade | mean | grade |
+|---|---|---|---|---|---|
+| completeness | slices present against the position grid | 95.92% | A | 98.64% | A |
+| correctness | all checks at 100% | 100.00% | A | 100.00% | A |
+| concordance | SliceThickness equals SpacingBetweenSlices | 74.47% | C | 92.45% | B |
+| plausibility | all checks at 100% | 100.00% | A | 100.00% | A |
+| currency | smoking status recorded within 1 year before the scan | 0.00% | E | 8.33% | E |
+| **label** | **currency** | **0.00%** | **E** | **79.88%** | **C** |
+
+How each dimension is computed, in short (all 18 checks are in `outputs/quality_checks.csv`):
+- **Completeness:** slices present against the grid that ImagePositionPatient implies (47 of 49), the attributes the study needs in every instance, and age, sex and smoking status for every study.
+- **Correctness:** valid UIDs, CT/CHEST/ORIGINAL, HU units, and sex and smoking values from the allowed lists.
+- **Concordance:** SliceThickness against SpacingBetweenSlices (S2 disagrees on 12 slices), slice gaps against SpacingBetweenSlices (41 of 43), SliceLocation against position, and image sex and age against the clinical file.
+- **Plausibility:** air within 50 HU of -1000 and lung HU between -950 and -600 on every slice, pixel spacing 0.3 to 1.5 mm, and age 18 to 100.
+- **Currency:** how long before the scan the smoking status was recorded (`outputs/quality_currency.csv`). It was 2.8, 6.5, 9.9 and 10.0 years.
+
+Per series, completeness is 92.3% for S2, 91.7% for S9 and 100% for S1 and S8 (`outputs/quality_by_series.csv`).
+
+As in Week 11, the dimensions that score A are the ones the data holder can fix alone. The one that scores E is about the cohort, and only the hospital's clinical process can fix it.
+
+The other Article 78(3) elements:
+- **(a) Documentation:** `purpose.md`, `profile.csv`, the manifest and this report. DICOM for the images, FHIR R5 for the index.
+- **(c) Quality management:** every file has a recorded decision, and every check is a script anyone can rerun. Our only bias review is saying that the sample is 3 people.
+- **(d) Coverage:** 3 adults from one hospital and one scanner model. It doesn't represent any population.
+- **(f) Modifications:** linked to the cohort through the pseudonym. One repair, the S8 intercept.
+
+### 8.3 The permit paragraph
+
+The purpose is scientific research under Article 53(1)(e), and point (ii) covers "training, testing and evaluation of algorithms", which is what the group intends.
+- **Article 68(1)(b), necessary and proportionate.** We release three clinical variables, no birth dates and no real dates, and only the images that meet the inclusion rule.
+- **Article 68(1)(c), why pseudonymised and not anonymised.** The study needs age, sex and smoking status for each scan, and it needs to know that P0's two scans belong to one person. Our attack shows those variables alone point to every patient. So the collection can't be made anonymous without losing what the study needs, and that is the justification.
+
+## 9. Regulatory classification
+
+### 9.1 Classification
+
+Our project produces a curated collection, not a model, so we classify that first and then the model the group intends to build from it. We follow the order of `lectures/week12/classify.py`.
+
+**The collection.**
+- **Rule 11, is it software with a medical purpose?** No. It is a set of images and a table with no intended medical purpose of its own, and it gives nobody information to diagnose or treat a patient. So it is not a device, and Rule 11 doesn't apply.
+- **AI Act.** It isn't an AI system either.
+
+**The radiomics model, MDR Annex VIII Rule 11:**
+- **Software with a medical purpose?** Yes.
+- **Information used for diagnostic or therapeutic decisions?** Yes, it supports a referral decision.
+- **Could those decisions cause death or irreversible deterioration?** No.
+- **Serious deterioration or surgical intervention?** No. A miss delays a referral for lung function tests. **Class IIa.**
+- If the purpose were lung cancer screening, a miss could mean serious deterioration, and it would be **class IIb**.
+
+**The radiomics model, AI Act Article 6:**
+- **Is it a product covered by Annex I legislation?** Yes, the MDR.
+- **Must it undergo third-party conformity assessment?** Yes, class IIa needs a notified body. **High-risk under Article 6(1)**, with obligations from 2 August 2028 (the date in the Week 12 lecture).
+- Annex III isn't needed for this route.
+- While the model stays in the research group and isn't placed on the market, these obligations don't apply yet.
+
+### 9.2 Intended purpose
+
+The model takes one adult chest CT series and gives one number: a score of how strongly the lung texture looks like that of smokers. A radiologist uses it to decide whether to refer the patient for lung function testing. It is not for diagnosing a specific disease, not for lung cancer screening, not for children, and not for use without a radiologist reading the scan. It needs non-contrast CT with HU calibration and slices of 5 mm or less, from a scanner type it was validated on.
+
+### 9.3 Annex IV elements
+
+Using the split in `lectures/week12/annex4.py`.
+
+A script can produce these from our repository:
+- **1(c) software versions:** the git history.
+- **2(c) computational resources:** a laptop, and the whole pipeline runs in seconds.
+- **2(g) validation and test logs:** the 12 leak checks, 9 server checks, 5 FHIR checks, the attack table and the quality checks, all in `outputs/`.
+
+Our scripts produce these in part:
+- **2(d) data requirements, provenance, labelling and cleaning:** `purpose.md`, the manifest, the curation log, `profile.csv` and the label in 8.2. What is missing is the labelling. Our smoking status is a stale record, not a label someone checked.
+- **2(b) design choices:** `profile.csv`, the inclusion rule and the 2D choice.
+- **3 monitoring:** the air check rerun on what the server returns is input monitoring. Somebody would still have to write the plan.
+
+These need a person:
+- 1(a) the intended purpose (draft in 9.2)
+- 1(b), 1(d), 1(e) and 1(g)
+- 2(a) development methods
 - 2(e) human oversight
+- 2(f) change control
 - 6 risk management
-- 8 the post-market monitoring plan
+- 8 the post-market plan
+- 9 the declaration of conformity
 
-We would also have to state in 2(d) that the training data is 3 patients from one scanner. No model trained on it could claim to work anywhere else.
+2(d) would also have to say plainly that the training data is 3 patients from one scanner, so nothing trained on it could claim to work elsewhere.
 
-### R4 A real policy: EUCAIM
+## 10. A real data access policy
 
-We first picked The Cancer Imaging Archive, but its site wasn't reachable when we wrote this, so we appraise EUCAIM (Cancer Image Europe) instead. Source: the EUCAIM Data Holders Handbook v1.0, https://eucaim.gitbook.io/handbook, read 7 December 2026.
+The policy is EUCAIM's (Cancer Image Europe), from its Data Holders Handbook v1.0, https://eucaim.gitbook.io/handbook, read on 7 December 2026. We first chose The Cancer Imaging Archive, but its site didn't load when we wrote this.
 
-What the policy does:
-- **Data holders apply to join.** The Access Committee coordinates two reviews. The Technical Board checks the anonymisation protocol, the risk analysis and the quality controls. The Ethical and Legal Board checks the legal documents. The Management Board and Steering Committee make the final decision.
-- **Data holders send documents.** A signed Data Transfer Agreement (when data moves to a reference node) or a Data Sharing Agreement (when it stays in their own federated node). Ethics approval where it applies, a report from their DPO, a DPIA where it applies, and evidence of adequate anonymisation or pseudonymisation.
-- **De-identification.** The data holder "must ensure that no identifiable information (direct or indirect) is present". The handbook points out embedded text and face images, and lists tools to remove both. A re-identification risk assessment is optional.
-- **Data users request access through a negotiator.** The Access Committee reviews each request. Federated data holders take part in agreeing the access conditions.
+**What it has**, controls that are built into the process:
+- **A named committee for joining.** Every data holder applies through an Expression of Interest. The Access Committee has the Technical Board review the anonymisation protocol, risk analysis and quality controls. The Ethical and Legal Board reviews the legal documents, and the Management Board and Steering Committee decide.
+- **A named committee for access.** Every data user's request goes through a negotiator and is reviewed by the Access Committee.
+- **Signed agreements:** a Data Transfer Agreement for data that moves to a reference node, and a Data Sharing Agreement for data that stays in a federated node.
+- **Data that stays at home.** In the federated option the images never leave the hospital. That is the strongest control here, because nobody has to trust the user.
 
-Our appraisal against Week 10's Five Safes:
-- **Projects and people:** strong. Every dataset and every request goes past a named committee.
-- **Settings:** strong when data stays in a federated node, because it never leaves the hospital.
-- **Data:** the weak point. The policy asks for no direct or indirect identifiers, but checking for them is optional. Our collection would have passed a header check with zero leaks, and sex plus age still point to all 3 patients. A required risk assessment, like our shape attack, would catch this. A checklist wouldn't.
-- **Outputs:** the handbook says nothing on checking what users take out. We couldn't find an output checking rule.
+**What it only asserts**, things the data holder declares and nobody measures:
+- That "no identifiable information (direct or indirect) is present".
+- That anonymisation or pseudonymisation was "adequate", shown by documents.
+- That there is "GDPR compliance".
 
-Compared with our setup, EUCAIM has the committees and agreements we skipped because the data is synthetic. We have the attack it leaves optional. On real data we would need both.
+The handbook warns about text burned into images and about faces, and it lists tools for both. But the re-identification risk assessment is optional. Our own collection would pass a header check with zero leaks, and sex plus age still point to every patient. So an optional risk assessment is exactly the control that would have caught our problem.
 
-*To check against the slides:* the six paragraph headings in R1 (Week 10, slide 7.2) and Week 10's ranking of controls for R4. Neither is in the course repo, so we used the Five Safes from `lectures/week10/request.py`.
+**What needs somebody's continuous attention:**
+- The Access Committee has to judge every new request, for as long as the platform runs.
+- Federated nodes have to be kept secure and patched by each hospital.
+- The access conditions agreed for each request have to be followed up.
+- Outputs need checking every time someone wants to take a result out. We found no rule for this in the handbook, so this control is missing as far as we can tell.
+
+**Compared with our setup.** EUCAIM has the committees and agreements we skipped because our data is synthetic. We have the attack it leaves optional. On real data we would need both.
+
+## References
+
+- DICOM PS3.15, Annex E: Attribute Confidentiality Profiles. https://dicom.nema.org/medical/dicom/current/output/html/part15.html
+- Regulation (EU) 2025/327 on the European Health Data Space, Articles 14, 51, 53, 68, 77 and 78. https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng
+- Regulation (EU) 2017/745 (MDR), Annex VIII Rule 11.
+- Regulation (EU) 2024/1689 (AI Act), Article 6 and Annex IV.
+- Regulation (EU) 2016/679 (GDPR), Articles 6, 9 and 89.
+- EUCAIM Data Holders Handbook v1.0. https://eucaim.gitbook.io/handbook
+- Weiskopf N.G., Weng C. Methods and dimensions of electronic health record data quality assessment. JAMIA 2013;20(1):144-151.
+- HY-489 course repository: `labs/lab04`, `labs/lab05`, `lectures/week04`, `lectures/week10`, `lectures/week11/catalogue.py`, `lectures/week12/classify.py` and `annex4.py`.

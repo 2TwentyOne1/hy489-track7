@@ -14,6 +14,7 @@ the same fingerprint and it is the right one. The key (key/uid_map.csv) is
 only used to score the guesses.
 
     outputs/attack.csv
+    outputs/attack_cost.csv    what the 11-slice cut costs
 
 Run from the project folder, after deidentify.py:
     python src/shape_attack.py
@@ -139,6 +140,11 @@ with open(os.path.join(OUT, "attack.csv"), "w", newline="", encoding="utf-8") as
     w = csv.DictWriter(f, fieldnames=fields)
     w.writeheader()
     w.writerows(rows)
+
+with open(os.path.join(OUT, "attack_cost.csv"), "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["change", "slices_dropped", "slices_total", "percent"])
+    w.writerow(["cut every series to %d slices" % cut, lost, total, round(100.0 * lost / total, 1)])
 
 print("%-52s %5s %5s %5s %5s %7s" % ("", "reid", "wrong", "ambig", "none", "pinned"))
 for r in rows:

@@ -1,4 +1,5 @@
 check,result,detail
+"self-test: a planted surname, date and private tag are all found",pass,3 of 3 found
 identifying values from the archive found in the release,pass,"202 needles (61 text, 29 dates, 112 UIDs), 0 hits"
 private tags,pass,0 found
 attributes outside the profile,pass,none

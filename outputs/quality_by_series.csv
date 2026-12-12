@@ -1,0 +1,5 @@
+series,pseudonym,slices,expected,completeness_pct,gaps,slice_thickness,rows_x_columns,pixel_spacing_mm,kvp,manufacturer,spacing_between_slices,air_hu,lung_mean_hu
+1,HY489-P-057B9D66DA3916C0,12,13,92.3,5.0 10.0,3.0,128x128,0.7,120,HY489 SIMULATOR,5.0,-1000.2,-799.9
+2,HY489-P-19C62A2149ADC3CA,11,12,91.7,5.0 10.0,5.0,128x128,0.7,120,HY489 SIMULATOR,5.0,-999.7,-800.0
+3,HY489-P-5CB36F64484C7C3D,12,12,100.0,5.0,5.0,128x128,0.7,120,HY489 SIMULATOR,5.0,-999.9,-800.1
+4,HY489-P-5CB36F64484C7C3D,12,12,100.0,5.0,5.0,128x128,0.7,120,HY489 SIMULATOR,5.0,-999.8,-800.0

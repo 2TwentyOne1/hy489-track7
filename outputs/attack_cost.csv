@@ -1,0 +1,2 @@
+change,slices_dropped,slices_total,percent
+cut every series to 11 slices,3,47,6.4

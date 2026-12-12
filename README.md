@@ -53,7 +53,7 @@ included studies:     4
 included patients:    3
 ```
 
-`deidentify.py` applies `profile.csv` to the 47 kept files and writes them to `release/`. It also writes `outputs/release.csv` and `outputs/deid_actions.csv`. It prints:
+`deidentify.py` applies `profile.csv` to the 47 kept files and writes them to `release/`. It also writes `outputs/release.csv`, `outputs/deid_actions.csv` and `outputs/deid_summary.csv`. It prints:
 
 ```
 instances released:   47
@@ -66,9 +66,9 @@ private tags removed: 0
 
 The first run makes a random secret in `key/secret.txt`. The link table, UID map and crosswalk go in `key/` too. Git ignores `key/` and `release/`. With a different secret the pseudonyms and UIDs change, but every count stays the same. Orthanc, FHIR and the clinical file have to use one release made with one secret, so whoever holds `key/` makes the release and shares only `release/`.
 
-`leak_scan.py` writes `outputs/leak_scan.csv`, `outputs/leak_hits.csv` and `outputs/air_check_release.csv`. Every check should say pass, with 0 hits.
+`leak_scan.py` writes `outputs/leak_scan.csv`, `outputs/leak_hits.csv` and `outputs/air_check_release.csv`. All 12 checks should say pass, with 0 hits. One of them is a self-test that plants three leaks and checks they are found.
 
-`shape_attack.py` writes `outputs/attack.csv`. It prints:
+`shape_attack.py` writes `outputs/attack.csv` and `outputs/attack_cost.csv`. It prints:
 
 ```
                                                       reid wrong ambig  none  pinned
@@ -92,6 +92,7 @@ python src/upload.py
 python src/check_server.py
 python src/fhir_index.py
 python src/clinical.py
+python src/quality_label.py
 ```
 
 Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhost:8042/dicom-web. `upload.py` only sends files from `release/`, and refuses any file that isn't marked de-identified.
@@ -100,6 +101,7 @@ Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhos
 - `check_server.py` uses only DICOMweb. QIDO counts every study and series against the manifest, searches every returned value for identifying data, and tries to find patients by their real ID, surname, UID and date. WADO-RS pulls all 47 back, compares the pixels and measures air again. It writes `outputs/qido_check.csv`, `outputs/qido_counts.csv` and `outputs/air_check_server.csv`. All 9 checks should pass.
 - `fhir_index.py` builds one Patient per pseudonym, one ImagingStudy per study and one Endpoint from the QIDO answers. It validates them with `fhir.resources` and writes `fhir/` and `outputs/fhir_check.csv`.
 - `clinical.py` needs `key/`, so only the key holder runs it. It writes `outputs/clinical.csv` with pseudonym, study, age, sex and smoking status, and nothing else.
+- `quality_label.py` computes the Article 78 label (report section 8.2) with the five dimensions and grades of `lectures/week11/catalogue.py`. It also needs `key/`. It writes `outputs/quality_checks.csv`, `outputs/quality_label.csv`, `outputs/quality_by_series.csv` and `outputs/quality_currency.csv`. Expect grade E overall (currency) and C on the mean.
 
 To start the server from empty, run `docker compose down -v` in `serve/`.
 
@@ -123,6 +125,7 @@ To start the server from empty, run `docker compose down -v` in `serve/`.
 | `src/check_server.py` | QIDO and WADO-RS checks on the server |
 | `src/fhir_index.py` | FHIR Patient, ImagingStudy and Endpoint, validated |
 | `src/clinical.py` | the clinical file, through the pseudonym |
+| `src/quality_label.py` | the Article 78 quality label |
 | `fhir/` | the FHIR resources |
 | `outputs/` | every table in the report |
 | `serve/` | Orthanc compose file |

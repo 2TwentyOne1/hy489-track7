@@ -1,0 +1,7 @@
+dimension,worst_check,worst_pct,grade,mean_pct,mean_grade
+completeness,slices present against the position grid,95.92,A,98.64,A
+correctness,"UIDs under 2.25, digits and dots, at most 64 characters",100.0,A,100.0,A
+concordance,SliceThickness equals SpacingBetweenSlices,74.47,C,92.45,B
+plausibility,air within 50 HU of -1000 on every slice,100.0,A,100.0,A
+currency,smoking status recorded within 1 year before the scan,0.0,E,8.33,E
+LABEL,worst dimension: currency,0.0,E,79.88,C

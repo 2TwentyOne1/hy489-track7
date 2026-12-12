@@ -1,0 +1,19 @@
+dimension,check,passed,checked,percent,grade
+completeness,slices present against the position grid,47,49,95.92,A
+completeness,"attributes the study needs, present in every instance",423,423,100.0,A
+completeness,"studies with age, sex and a known smoking status",4,4,100.0,A
+correctness,"UIDs under 2.25, digits and dots, at most 64 characters",188,188,100.0,A
+correctness,"CT, CHEST, ORIGINAL in every instance",47,47,100.0,A
+correctness,RescaleType is HU and PixelSpacing is positive,47,47,100.0,A
+correctness,"clinical sex is M or F, smoking status is a LOINC 72166-2 answer",4,4,100.0,A
+concordance,SliceThickness equals SpacingBetweenSlices,35,47,74.47,C
+concordance,gaps between slice positions equal SpacingBetweenSlices,41,43,95.35,A
+concordance,SliceLocation equals the z of ImagePositionPatient,47,47,100.0,A
+concordance,sex and age in the images agree with the clinical file,47,47,100.0,A
+plausibility,air within 50 HU of -1000 on every slice,47,47,100.0,A
+plausibility,mean lung HU between -950 and -600 on every slice,47,47,100.0,A
+plausibility,pixel spacing between 0.3 and 1.5 mm,47,47,100.0,A
+plausibility,age at scan between 18 and 100,4,4,100.0,A
+currency,smoking status recorded within 1 year before the scan,0,4,0.0,E
+currency,smoking status recorded within 2 years before the scan,0,4,0.0,E
+currency,smoking status recorded within 5 years before the scan,1,4,25.0,E
