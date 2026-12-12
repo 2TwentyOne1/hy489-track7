@@ -38,9 +38,3 @@ All three, together
 - Orthanc (orthancteam/orthanc image) in Docker
 - LibreOffice for the slides PDF
 - AI assistant: Claude (Anthropic), it assisted us through the project with the code and the write-up.
-
-## Signed
-
-- Αλέξανδρος Κυριακίδης (5435):
-- Βλάσης Παπαδόπουλος (5482):
-- Πελοπίδας Ντόλας (5472):
