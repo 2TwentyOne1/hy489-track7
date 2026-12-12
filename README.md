@@ -30,7 +30,7 @@ source ../hy489/labs/lab01/.venv/bin/activate
 pip install "pydicom>=3.0" numpy pandas matplotlib requests "fhir.resources>=7.1"
 ```
 
-## Reproduce what's done so far
+## Reproduce whats done so far
 
 Run these from the project folder, in this order. Together they take under a minute.
 
@@ -95,7 +95,7 @@ python src/clinical.py
 python src/quality_label.py
 ```
 
-Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhost:8042/dicom-web. `upload.py` only sends files from `release/`, and refuses any file that isn't marked de-identified.
+Web UI at http://localhost:8042 (orthanc / orthanc), DICOMweb at http://localhost:8042/dicom-web. `upload.py` only sends files from `release/`, and refuses any file that isnt marked de-identified.
 
 - `upload.py` sends the 47 files with STOW-RS, one request per study, and writes `outputs/stow.csv`. Expect sent 47, stored 47, failed 0.
 - `check_server.py` uses only DICOMweb. QIDO counts every study and series against the manifest, searches every returned value for identifying data, and tries to find patients by their real ID, surname, UID and date. WADO-RS pulls all 47 back, compares the pixels and measures air again. It writes `outputs/qido_check.csv`, `outputs/qido_counts.csv` and `outputs/air_check_server.csv`. All 9 checks should pass.
