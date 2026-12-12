@@ -2,6 +2,8 @@
 
 Chest CT collection for a lung texture study, built from the Lab 4 archive.
 
+Git history: https://github.com/2TwentyOne1/hy489-track7 (private repo, ask us for access)
+
 ## Folder layout
 
 This folder sits next to the course repository:

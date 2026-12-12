@@ -2,6 +2,8 @@
 
 **Track:** 7 · **Group:** Αλέξανδρος Κυριακίδης (5435), Βλάσης Παπαδόπουλος (5482), Πελοπίδας Ντόλας (5472) · **Date:** 13 December 2026
 
+Git history: https://github.com/2TwentyOne1/hy489-track7 (private repo, ask us for access)
+
 Every number below is in a file in outputs/, the README says which script makes which file.
 
 ## 0. Summary
